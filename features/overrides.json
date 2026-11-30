@@ -78,9 +78,7 @@
       "ownedFiles": [
         "src/providers/Auth",
         "src/website/components/auth",
-        "src/cms/globals/LoginConfig",
-        "src/cms/access/customerOnlyFieldAccess.ts",
-        "src/cms/access/isDocumentOwner.ts"
+        "src/cms/globals/LoginConfig"
       ],
       "ownedGlobals": ["LoginConfig"],
       "patches": [
@@ -121,8 +119,8 @@
         },
         {
           "file": "src/providers/index.tsx",
-          "find": "            <AuthProvider>\n              <ToastProvider timeout={2500}>\n                {children}\n                <Toaster />\n              </ToastProvider>\n            </AuthProvider>",
-          "replace": "            <ToastProvider timeout={2500}>\n              {children}\n              <Toaster />\n            </ToastProvider>"
+          "find": "            <AuthProvider>\n              <ToastProvider timeout={2500}>\n                <FeatureProviders>{children}</FeatureProviders>\n                <Toaster />\n              </ToastProvider>\n            </AuthProvider>",
+          "replace": "            <ToastProvider timeout={2500}>\n              <FeatureProviders>{children}</FeatureProviders>\n              <Toaster />\n            </ToastProvider>"
         },
         {
           "file": "src/cms/globals/Customization/config.ts",
@@ -142,6 +140,14 @@
       ]
     },
     "accountDetailsBlock": {
+      "group": "Account",
+      "requiresBlocks": ["userLoginBlock"]
+    },
+    "orderHistoryBlock": {
+      "group": "Account",
+      "requiresBlocks": ["userLoginBlock"]
+    },
+    "addressBookBlock": {
       "group": "Account",
       "requiresBlocks": ["userLoginBlock"]
     },

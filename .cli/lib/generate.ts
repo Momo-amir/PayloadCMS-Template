@@ -2,7 +2,7 @@ import Path from 'path'
 import fs from 'fs'
 import { execSync } from 'child_process'
 import { Project } from 'ts-morph'
-import { discover, DiscoveredBlock } from './discovery'
+import { discover, DiscoveredBlock, PluginRegistration } from './discovery'
 import { fileClosure } from './closure'
 import {
   applyRemovals,
@@ -10,6 +10,7 @@ import {
   applyValueRemovals,
   applyFieldRelationRemovals,
   applyObjectPropertyRemovals,
+  removeArrayMember,
   removeCallExpressionMember,
   removeImportByModuleContains,
   removeObjectPropertyByName,
@@ -54,6 +55,8 @@ export interface PluginPrune {
   ownedFiles: string[] // repo-relative plugin-config files to delete
   relatedBlocks: string[] // blocks that become meaningless (warned)
   ownedHero?: { slug: string; folder: string; symbol: string } // hero pruned with the plugin
+  registrations: PluginRegistration[] // feature-slot array entries to remove
+  messagePrefix?: string // i18n message keys to remove
 }
 
 export interface ContainerChildEdit {
@@ -115,38 +118,43 @@ function planPrune(
   const d = discover(root)
   const warnings: string[] = []
 
-  // Plugins: prune any selectable plugin not in the keep list (undefined = keep all). A pruned
-  // plugin also removes its injected collections and its related blocks (via forcePrune below).
+  // Plugins: prune any selectable plugin not in the keep list (undefined = keep all), or whose
+  // required blocks are not kept. A pruned plugin also removes its injected collections and blocks.
   const prunedPlugins: PluginPrune[] = []
   const pluginForcePruneBlocks = new Set<string>()
   const pluginPrunedCollSlugs = new Set<string>()
   const pluginOwnedHeros: HeroPrune[] = []
-  if (keepPluginSlugs) {
-    const keep = new Set(keepPluginSlugs)
-    for (const p of d.plugins) {
-      if (keep.has(p.slug)) continue
-      prunedPlugins.push({
-        slug: p.slug,
-        callee: p.callee,
-        pkg: p.pkg,
-        helperImports: p.helperImports,
-        injectsCollections: p.injectsCollections,
-        ownedFiles: p.ownedFiles,
-        relatedBlocks: p.relatedBlocks,
-        ownedHero: p.ownedHero,
+  const keepPlugins = keepPluginSlugs ? new Set(keepPluginSlugs) : undefined
+  for (const p of d.plugins) {
+    const missingBlocks = (p.requiresBlocks ?? []).filter((block) => !keepSlugs.has(block))
+    const deselected = keepPlugins ? !keepPlugins.has(p.slug) : false
+    if (!deselected && missingBlocks.length === 0) continue
+    if (!deselected) {
+      warnings.push(`Plugin "${p.slug}" pruned — it needs block(s): ${missingBlocks.join(', ')}.`)
+    }
+    prunedPlugins.push({
+      slug: p.slug,
+      callee: p.callee,
+      pkg: p.pkg,
+      helperImports: p.helperImports,
+      injectsCollections: p.injectsCollections,
+      ownedFiles: p.ownedFiles,
+      relatedBlocks: p.relatedBlocks,
+      ownedHero: p.ownedHero,
+      registrations: p.registrations ?? [],
+      messagePrefix: p.messagePrefix,
+    })
+    p.relatedBlocks.forEach((b) => pluginForcePruneBlocks.add(b))
+    p.injectsCollections.forEach((c) => pluginPrunedCollSlugs.add(c))
+    if (p.ownedHero) {
+      pluginOwnedHeros.push({
+        slug: p.ownedHero.slug,
+        folder: Path.relative(
+          root,
+          Path.resolve(root, 'src/website/layout/heros', p.ownedHero.folder),
+        ),
+        symbol: p.ownedHero.symbol,
       })
-      p.relatedBlocks.forEach((b) => pluginForcePruneBlocks.add(b))
-      p.injectsCollections.forEach((c) => pluginPrunedCollSlugs.add(c))
-      if (p.ownedHero) {
-        pluginOwnedHeros.push({
-          slug: p.ownedHero.slug,
-          folder: Path.relative(
-            root,
-            Path.resolve(root, 'src/website/layout/heros', p.ownedHero.folder),
-          ),
-          symbol: p.ownedHero.symbol,
-        })
-      }
     }
   }
 
@@ -648,6 +656,15 @@ export function generate(opts: GenerateOptions): GeneratePlan {
       }
       sf.saveSync()
     }
+    for (const registration of plan.prunedPlugins.flatMap((p) => p.registrations)) {
+      const slotFile = outProject.addSourceFileAtPath(Path.resolve(opts.outDir, registration.file))
+      if (!removeArrayMember(slotFile, registration.symbol)) {
+        throw new Error(`Could not remove "${registration.symbol}" from ${registration.file}.`)
+      }
+      slotFile.saveSync()
+    }
+    const messagePrefixes = plan.prunedPlugins.flatMap((p) => (p.messagePrefix ? [p.messagePrefix] : []))
+    if (messagePrefixes.length) removeMessageKeys(opts.outDir, messagePrefixes)
     removePackageJsonDeps(
       Path.resolve(opts.outDir, 'package.json'),
       plan.prunedPlugins.map((p) => p.pkg),
@@ -655,6 +672,18 @@ export function generate(opts: GenerateOptions): GeneratePlan {
   }
 
   return plan
+}
+
+function removeMessageKeys(outDir: string, prefixes: string[]) {
+  const messagesDir = Path.resolve(outDir, 'src/i18n/messages')
+  for (const file of fs.readdirSync(messagesDir).filter((name) => name.endsWith('.json'))) {
+    const messagesPath = Path.join(messagesDir, file)
+    const messages: Record<string, unknown> = JSON.parse(fs.readFileSync(messagesPath, 'utf8'))
+    const kept = Object.fromEntries(
+      Object.entries(messages).filter(([key]) => !prefixes.some((prefix) => key.startsWith(prefix))),
+    )
+    fs.writeFileSync(messagesPath, `${JSON.stringify(kept, null, 2)}\n`)
+  }
 }
 
 function removePackageJsonDeps(pkgPath: string, deps: string[]) {

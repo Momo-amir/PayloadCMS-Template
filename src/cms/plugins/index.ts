@@ -17,6 +17,7 @@ import { formActionOptions } from '@/cms/forms/actions'
 import { copyFormActionToSubmission } from '@/cms/forms/copyFormActionToSubmission'
 import { runFormAction } from '@/cms/forms/runFormAction'
 import { People } from '../collections/People'
+import { shopPlugin } from './ecommerce'
 
 const generateTitle: GenerateTitle<Post | Page> = ({ doc }) => {
   return doc?.title ? `${doc.title} | Kollab Website Template` : 'Kollab Website Template'
@@ -183,4 +184,5 @@ export const plugins: Plugin[] = [
       },
     },
   }),
+  shopPlugin(),
 ]

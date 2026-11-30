@@ -6,7 +6,7 @@ import { generate } from '../../.cli/lib/generate'
 
 const root = Path.resolve(__dirname, '../..')
 
-// All 20 template blocks except the two customer-login ones, for a "keep everything but login" plan.
+// All template blocks except the ones that need customer login, for a "keep everything but login" plan.
 const ALL_BLOCKS_EXCEPT_LOGIN = [
   'accordionBlock',
   'archiveBlock',
@@ -28,7 +28,13 @@ const ALL_BLOCKS_EXCEPT_LOGIN = [
   'priceCardsBlock',
 ]
 
-const ALL_BLOCKS = [...ALL_BLOCKS_EXCEPT_LOGIN, 'userLoginBlock', 'accountDetailsBlock']
+const ALL_BLOCKS = [
+  ...ALL_BLOCKS_EXCEPT_LOGIN,
+  'userLoginBlock',
+  'accountDetailsBlock',
+  'orderHistoryBlock',
+  'addressBookBlock',
+]
 
 describe('generate() closure correctness', () => {
   it('keeping every block prunes nothing', () => {
@@ -139,6 +145,37 @@ describe('generate() dual-registered inline block cleanup', () => {
   })
 })
 
+describe('generate() shop plugin', () => {
+  const prunedPluginSlugs = (plan: ReturnType<typeof generate>) =>
+    plan.prunedPlugins.map((plugin) => plugin.slug)
+
+  it('keeps the shop when it and userLoginBlock are kept', () => {
+    const plan = generate({ root, outDir: '', keepBlockSlugs: ALL_BLOCKS, dryRun: true })
+    expect(prunedPluginSlugs(plan)).not.toContain('shop')
+  })
+
+  it('prunes the shop and its collections when it is deselected', () => {
+    const plan = generate({
+      root,
+      outDir: '',
+      keepBlockSlugs: ALL_BLOCKS,
+      keepPluginSlugs: ['redirects', 'form-builder', 'search'],
+      dryRun: true,
+    })
+    const shop = plan.prunedPlugins.find((plugin) => plugin.slug === 'shop')
+    expect(shop?.injectsCollections).toEqual(expect.arrayContaining(['products', 'orders', 'carts']))
+    expect(plan.prunedBlocks).toEqual(
+      expect.arrayContaining(['orderHistoryBlock', 'addressBookBlock']),
+    )
+  })
+
+  it('prunes the shop with a warning when userLoginBlock is not kept', () => {
+    const plan = generate({ root, outDir: '', keepBlockSlugs: ALL_BLOCKS_EXCEPT_LOGIN, dryRun: true })
+    expect(prunedPluginSlugs(plan)).toContain('shop')
+    expect(plan.warnings).toContain('Plugin "shop" pruned — it needs block(s): userLoginBlock.')
+  })
+})
+
 describe('generate() real filesystem output', () => {
   const outDirs: string[] = []
   afterAll(() => {
@@ -210,5 +247,50 @@ describe('generate() real filesystem output', () => {
     )
     expect(headerClient).not.toContain("from '@/website/components/auth/AccountLink.client'")
     expect(headerClient).not.toContain('<AccountLink')
+  })
+
+  it('removes the shop files, plugin call and package when the shop is pruned', () => {
+    const outDir = makeOutDir()
+    generate({
+      root,
+      outDir,
+      keepBlockSlugs: ALL_BLOCKS,
+      keepPluginSlugs: ['redirects', 'form-builder', 'search'],
+      dryRun: false,
+    })
+
+    for (const owned of [
+      'src/cms/plugins/ecommerce.ts',
+      'src/cms/payments',
+      'src/website/components/commerce',
+      'src/app/(frontend)/[locale]/(shop)',
+    ]) {
+      expect(fs.existsSync(Path.join(outDir, owned))).toBe(false)
+    }
+
+    const pluginsIndex = fs.readFileSync(Path.join(outDir, 'src/cms/plugins/index.ts'), 'utf8')
+    expect(pluginsIndex).not.toContain('shopPlugin')
+
+    const packageJson = fs.readFileSync(Path.join(outDir, 'package.json'), 'utf8')
+    expect(packageJson).not.toContain('@payloadcms/plugin-ecommerce')
+
+    const featureProviders = fs.readFileSync(Path.join(outDir, 'src/providers/features.tsx'), 'utf8')
+    expect(featureProviders).toContain('const featureProviders: FeatureProvider[] = []')
+    expect(featureProviders).not.toContain('ShopProvider')
+
+    const headerActions = fs.readFileSync(
+      Path.join(outDir, 'src/website/layout/Header/actions.ts'),
+      'utf8',
+    )
+    expect(headerActions).toContain('export const headerActions: HeaderAction[] = []')
+    expect(headerActions).not.toContain('HeaderCart')
+
+    for (const locale of ['da', 'en']) {
+      const messages = JSON.parse(
+        fs.readFileSync(Path.join(outDir, `src/i18n/messages/${locale}.json`), 'utf8'),
+      )
+      expect(Object.keys(messages).filter((key) => key.startsWith('shop:'))).toEqual([])
+      expect(messages['cookie-consent:title']).toBeTruthy()
+    }
   })
 })

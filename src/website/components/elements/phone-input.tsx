@@ -1,5 +1,8 @@
+'use client'
+
 import { cn } from '@/cms/utilities/ui'
 import React from 'react'
+import { useLocale, useTranslations } from 'next-intl'
 import PhoneInputBase, { getCountryCallingCode } from 'react-phone-number-input'
 import type { Country, FlagProps } from 'react-phone-number-input'
 import * as SelectPrimitive from '@radix-ui/react-select'
@@ -51,6 +54,7 @@ const CountrySelect: React.FC<CountrySelectProps> = ({
   'aria-label': ariaLabel,
   iconComponent: Icon,
 }) => {
+  const t = useTranslations()
   const selected = options.find((option) => option.value === value)
   const callingCode = value ? `+${getCountryCallingCode(value as Country)}` : ''
   const displayNames =
@@ -89,7 +93,7 @@ const CountrySelect: React.FC<CountrySelectProps> = ({
               <Icon country={value as Country} label={selectedLabel || value} />
             </span>
           )}
-          <span>{callingCode || 'Country'}</span>
+          <span>{callingCode || t('phone-country')}</span>
         </span>
       </SelectTrigger>
       <SelectContent>
@@ -146,14 +150,27 @@ const FlagSprite = ({ country, countryName }: FlagProps) => {
   )
 }
 
+const defaultCountryByLocale: Partial<Record<string, Country>> = {
+  da: 'DK',
+  en: 'US',
+}
+
+export const defaultCountryForLocale = (locale: string): Country | undefined =>
+  defaultCountryByLocale[locale]
+
 const PhoneInput: React.FC<React.ComponentProps<typeof PhoneInputBase>> = ({
   className,
+  countrySelectProps,
   ...props
 }) => {
+  const locale = useLocale()
+  const t = useTranslations()
+
   return (
     <PhoneInputBase
       className={cn('phone-input', className)}
       countrySelectComponent={CountrySelect}
+      countrySelectProps={{ 'aria-label': t('phone-country'), locale, ...countrySelectProps }}
       flagComponent={FlagSprite}
       {...props}
     />

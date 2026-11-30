@@ -83,6 +83,14 @@ export interface DiscoveredPlugin {
   ownedFiles: string[] // repo-relative files that exist solely to configure this plugin
   relatedBlocks: string[] // block slugs that become meaningless without this plugin
   ownedHero?: DiscoveredHero // a hero that is meaningless without this plugin (pruned with it)
+  requiresBlocks?: string[] // blocks whose files the plugin imports; without them it is pruned too
+  registrations?: PluginRegistration[] // entries in shared feature-slot arrays, removed with the plugin
+  messagePrefix?: string // i18n message keys with this prefix are removed with the plugin
+}
+
+export interface PluginRegistration {
+  file: string // repo-relative file that holds the slot array
+  symbol: string // the array entry (and its import) to remove
 }
 
 export interface Discovery {
@@ -136,6 +144,44 @@ const SELECTABLE_PLUGINS: DiscoveredPlugin[] = [
     relatedBlocks: [],
     ownedHero: { slug: 'search', folder: 'SearchHero', symbol: 'SearchHero' },
   },
+  {
+    slug: 'shop',
+    callee: 'shopPlugin',
+    pkg: '@payloadcms/plugin-ecommerce',
+    helperImports: [],
+    injectsCollections: [
+      'products',
+      'variants',
+      'variantTypes',
+      'variantOptions',
+      'carts',
+      'orders',
+      'transactions',
+      'addresses',
+    ],
+    ownedFiles: [
+      'src/cms/plugins/ecommerce.ts',
+      'src/cms/payments',
+      'src/cms/collections/Products',
+      'src/cms/access/adminOnlyFieldAccess.ts',
+      'src/cms/access/adminOrPublishedStatus.ts',
+      'src/cms/access/customerOnlyFieldAccess.ts',
+      'src/cms/access/isDocumentOwner.ts',
+      'src/providers/Ecommerce',
+      'src/website/components/commerce',
+      'src/app/(frontend)/[locale]/(shop)',
+      'tests/unit/cms/payments',
+      'public/assets/block-icons/order-history.svg',
+      'public/assets/block-icons/address-book.svg',
+    ],
+    relatedBlocks: ['orderHistoryBlock', 'addressBookBlock'],
+    requiresBlocks: ['userLoginBlock'],
+    registrations: [
+      { file: 'src/providers/features.tsx', symbol: 'ShopProvider' },
+      { file: 'src/website/layout/Header/actions.ts', symbol: 'HeaderCart' },
+    ],
+    messagePrefix: 'shop:',
+  },
 ]
 
 function discoverPlugins(root: string): DiscoveredPlugin[] {
@@ -158,21 +204,8 @@ function discoverHeros(root: string): DiscoveredHero[] {
   return SELECTABLE_HEROS.filter((h) => fs.existsSync(Path.resolve(dir, h.folder)))
 }
 
-const PLUGIN_COLLECTIONS: Record<string, string[]> = {
-  '@payloadcms/plugin-form-builder': ['forms', 'form-submissions'],
-  '@payloadcms/plugin-redirects': ['redirects'],
-  '@payloadcms/plugin-search': ['search'],
-}
-
 function discoverPluginCollections(root: string): string[] {
-  const pluginsFile = Path.resolve(root, 'src/cms/plugins/index.ts')
-  if (!fs.existsSync(pluginsFile)) return []
-  const src = fs.readFileSync(pluginsFile, 'utf8')
-  const found = new Set<string>()
-  for (const [pkg, slugs] of Object.entries(PLUGIN_COLLECTIONS)) {
-    if (src.includes(pkg)) slugs.forEach((s) => found.add(s))
-  }
-  return [...found]
+  return [...new Set(discoverPlugins(root).flatMap((p) => p.injectsCollections))]
 }
 
 export function loadOverrides(root: string): Overrides {

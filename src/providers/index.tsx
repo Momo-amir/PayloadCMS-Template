@@ -7,6 +7,7 @@ import { LocalThemeProvider } from './Theme/LocalTheme/LocalTheme'
 import { CollectionPathsProvider } from './CollectionPaths'
 import { AuthProvider } from './Auth'
 import { ToastProvider, Toaster } from './Toast'
+import { FeatureProviders } from './features'
 
 export const Providers: React.FC<{
   children: React.ReactNode
@@ -21,7 +22,7 @@ export const Providers: React.FC<{
           <CollectionPathsProvider postsBasePath={postsBasePath}>
             <AuthProvider>
               <ToastProvider timeout={2500}>
-                {children}
+                <FeatureProviders>{children}</FeatureProviders>
                 <Toaster />
               </ToastProvider>
             </AuthProvider>

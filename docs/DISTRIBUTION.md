@@ -54,8 +54,15 @@ strings), grouping, sub-block markers. Schema: [`features/overrides.schema.json`
   `.env.example`, `package.json`. `@/payload-types` is regenerated (`yarn generate:types`), never edited.
 - **prerequisites gate** — deselecting `posts` while `archiveBlock` is kept warns/auto-keeps.
 - Also selectable today: **heros** (HighImpact/MediumImpact/LowImpact via `--heros=`) and **plugins**
-  (redirects/form-builder/search via `--plugins=`, which cascades — pruning form-builder also prunes
-  `formBlock` and the plugin-injected `forms` collection). **Not yet wired:** locale selection (da+en
+  (redirects/form-builder/search/shop via `--plugins=`, which cascades — pruning form-builder also prunes
+  `formBlock` and the plugin-injected `forms` collection; pruning `shop` removes the ecommerce plugin,
+  its QuickPay/invoice adapters, the `(shop)` routes and the commerce UI).
+- **Feature slots for optional plugins.** A plugin that must reach into shared UI does it through a
+  slot array, never through inline code: providers go in `featureProviders`
+  (`src/providers/features.tsx`) and header buttons in `headerActions`
+  (`src/website/layout/Header/actions.ts`). The plugin entry in `.cli/lib/discovery.ts` lists them as
+  `registrations`, and pruning removes the entry and its import. Its UI texts use one message prefix
+  (`messagePrefix`, e.g. `shop:`), and pruning removes those keys from every `src/i18n/messages/*.json`. **Not yet wired:** locale selection (da+en
   are always kept).
 
 ## Container blocks (nested blocks)

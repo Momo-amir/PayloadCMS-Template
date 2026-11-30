@@ -1,8 +1,7 @@
-import type { Country } from 'react-phone-number-input'
 import type { Control, FieldErrorsImpl } from 'react-hook-form'
 
 import { Label } from '@/website/components/elements/label'
-import { PhoneInput } from '@/website/components/elements/phone-input'
+import { defaultCountryForLocale, PhoneInput } from '@/website/components/elements/phone-input'
 import React from 'react'
 import { Controller } from 'react-hook-form'
 import { useLocale } from 'next-intl'
@@ -18,12 +17,6 @@ export const Phone: React.FC<
   }
 > = ({ name, control, errors, label, required, width }) => {
   const locale = useLocale()
-  const localeToCountry = {
-    da: 'DK',
-    en: 'US',
-  } as const
-  const resolvedDefaultCountry = (localeToCountry[locale as keyof typeof localeToCountry] ??
-    undefined) as Country | undefined
 
   return (
     <Width width={width}>
@@ -43,12 +36,10 @@ export const Phone: React.FC<
         render={({ field: { onChange, onBlur, value } }) => (
           <PhoneInput
             countrySelectProps={{
-              'aria-label': 'Country',
               id: `${name}-country`,
               name: `${name}-country`,
-              locale,
             }}
-            defaultCountry={resolvedDefaultCountry}
+            defaultCountry={defaultCountryForLocale(locale)}
             focusInputOnCountrySelection={false}
             numberInputProps={{
               autoComplete: 'tel',
