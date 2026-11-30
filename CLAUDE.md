@@ -8,12 +8,12 @@ with `package.json`. Human docs in `docs/` and `README.md` go deeper — link to
 
 | | |
 |---|---|
-| **Package manager** | **yarn** (Berry, `nodeLinker: node-modules`). Not npm, not pnpm. |
-| **Payload CMS** | `3.86.0` — all `@payloadcms/*` packages pinned to this exact version, they move together. |
-| **Next.js** | `16.2.6` (App Router, `output: 'standalone'`). |
-| **React** | `19.2.6`. |
+| **Package manager** | **yarn 1.22.22** (classic, pinned in `packageManager`). Not npm, not pnpm. Node 25+ ships no Yarn: the Dockerfiles install it with npm. |
+| **Payload CMS** | `3.94.2` — all `@payloadcms/*` packages pinned to this exact version, they move together. |
+| **Next.js** | `^16.4.6` (App Router, `output: 'standalone'`). |
+| **React** | `19.2.9` (Payload 3.94 requires ~19.2.9). |
 | **DB** | Postgres via `@payloadcms/db-postgres` (Drizzle). |
-| **Node** | `>=20.9.0`; `.nvmrc` pins `24.5.0`. |
+| **Node** | `^22.23.5 || ^24.22.3 || >=26.13.1` (Payload 3.94 minimum); `.nvmrc` and the Docker images use Node 26 LTS (`26.13.1`). |
 | **Styling** | Tailwind v4. Frontend = theme tokens + `container`; shadcn/ui is mostly admin-panel UI. |
 | **Icons** | **Tabler** (`@tabler/icons-react`) on the frontend. (`lucide-react` is admin/shadcn only.) |
 | **i18n** | Payload localization (content) + next-intl (UI). Default locale **Danish (`da`)**, English fallback. |

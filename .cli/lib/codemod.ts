@@ -66,7 +66,7 @@ export function removeObjectArrayMemberByValue(sf: SourceFile, value: string): b
     if (arr.wasForgotten()) continue
     const els = arr.getElements()
     for (let i = els.length - 1; i >= 0; i--) {
-      const obj = els[i].asKind(SyntaxKind.ObjectLiteralExpression)
+      const obj = els[i]?.asKind(SyntaxKind.ObjectLiteralExpression)
       const val = obj
         ?.getProperty('value')
         ?.asKind(SyntaxKind.PropertyAssignment)
@@ -94,7 +94,7 @@ export function removeFieldByRelationTo(sf: SourceFile, slug: string): boolean {
     if (arr.wasForgotten()) continue
     const els = arr.getElements()
     for (let i = els.length - 1; i >= 0; i--) {
-      const obj = els[i].asKind(SyntaxKind.ObjectLiteralExpression)
+      const obj = els[i]?.asKind(SyntaxKind.ObjectLiteralExpression)
       const rel = obj
         ?.getProperty('relationTo')
         ?.asKind(SyntaxKind.PropertyAssignment)
@@ -163,7 +163,7 @@ export function removeCallExpressionMember(
     if (arr.wasForgotten()) continue
     const els = arr.getElements()
     for (let i = els.length - 1; i >= 0; i--) {
-      const call = els[i].asKind(SyntaxKind.CallExpression)
+      const call = els[i]?.asKind(SyntaxKind.CallExpression)
       if (call && call.getExpression().getText() === callee) {
         arr.removeElement(i)
         changed = true

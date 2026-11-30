@@ -1,4 +1,7 @@
-FROM node:24-alpine
+FROM node:26-alpine
+
+# Node 25+ images no longer ship Yarn. Keep the version equal to packageManager in package.json.
+RUN npm install -g yarn@1.22.22
 
 WORKDIR /home/node/app
 EXPOSE 8890

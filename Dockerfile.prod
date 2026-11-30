@@ -1,5 +1,8 @@
 # Multi-stage build for PayloadCMS with Next.js
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
+
+# Node 25+ images no longer ship Yarn. Keep the version equal to packageManager in package.json.
+RUN npm install -g yarn@1.22.22
 
 # Rebuild the source code only when needed
 FROM base AS builder

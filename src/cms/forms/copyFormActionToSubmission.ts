@@ -16,7 +16,9 @@ export const copyFormActionToSubmission: CollectionBeforeChangeHook<FormSubmissi
 }) => {
   if (operation !== 'create') return data
 
-  const formID = data?.form
+  const formValue = data?.form
+  const formID: number | string | undefined =
+    typeof formValue === 'object' && formValue !== null ? formValue.id : formValue
   if (!formID) return data
 
   const form = await req.payload.findByID({ collection: 'forms', id: formID })

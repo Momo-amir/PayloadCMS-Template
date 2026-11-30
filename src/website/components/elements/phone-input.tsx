@@ -132,7 +132,7 @@ const CountrySelect: React.FC<CountrySelectProps> = ({
   )
 }
 
-const FlagSprite: React.FC<FlagProps> = ({ country, countryName }) => {
+const FlagSprite = ({ country, countryName }: FlagProps) => {
   const href = `/flags-sprite.svg#${country}`
 
   return (

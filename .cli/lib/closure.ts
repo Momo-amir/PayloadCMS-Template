@@ -99,7 +99,8 @@ export function prunableBlockFiles(
   for (const f of keepClosure) {
     if (f.startsWith(blocksDir + Path.sep)) {
       const rel = Path.relative(blocksDir, f)
-      keptFolders.add(rel.split(Path.sep)[0])
+      const [blockFolder] = rel.split(Path.sep)
+      if (blockFolder) keptFolders.add(blockFolder)
     }
   }
   const prunable: string[] = []

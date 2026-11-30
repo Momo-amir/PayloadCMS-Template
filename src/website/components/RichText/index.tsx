@@ -39,11 +39,11 @@ const buildConverters =
           throw new Error('Expected value to be an object')
         }
         if (relationTo === 'posts') return `${postsBasePath}/${value.slug}`
-        return getPagePath(value as Page)
+        return getPagePath(value as unknown as Page)
       },
     }),
     blocks: {
-      banner: ({ node }) => <BannerBlock className="col-start-2 mb-4" {...node.fields} />,
+      bannerBlock: ({ node }) => <BannerBlock className="col-start-2 mb-4" {...node.fields} />,
       mediaBlock: ({ node }) => (
         <MediaBlock
           className="col-start-1 col-span-3"
@@ -54,9 +54,11 @@ const buildConverters =
           disableInnerContainer={true}
         />
       ),
-      code: ({ node }) => <CodeBlock className="col-start-2" {...node.fields} />,
-      cta: ({ node }) => <CallToActionBlock {...node.fields} />,
-      columns: ({ node }) => <ColumnsBlock className="col-start-1 col-span-3" {...node.fields} />,
+      codeBlock: ({ node }) => <CodeBlock className="col-start-2" {...node.fields} />,
+      callToActionBlock: ({ node }) => <CallToActionBlock {...node.fields} />,
+      columnsBlock: ({ node }) => (
+        <ColumnsBlock className="col-start-1 col-span-3" {...node.fields} />
+      ),
     },
   })
 
