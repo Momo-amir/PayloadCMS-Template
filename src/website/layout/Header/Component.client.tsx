@@ -13,6 +13,7 @@ import type { Header } from '@/payload-types'
 import { Logo } from '@/website/components/elements/Logo'
 import type { LogoProps } from '@/website/components/elements/Logo'
 import { HeaderNav } from './Nav'
+import { headerActions } from './actions'
 import { AccountLink } from '@/website/components/auth/AccountLink.client'
 
 interface HeaderClientProps {
@@ -93,6 +94,9 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
         <HeaderNav data={data} />
         <div className="ml-3 md:ml-auto flex flex-row items-center gap-x-2">
           {data.showLanguageSwitcher && <LocaleSwitcher />}
+          {headerActions.map((HeaderAction, index) => (
+            <HeaderAction data={data} key={index} />
+          ))}
 
           <AccountLink loginPath={loginPath} accountPath={accountPath} />
         </div>

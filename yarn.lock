@@ -1881,6 +1881,15 @@
     sass "1.77.4"
     uuid "13.0.2"
 
+"@payloadcms/plugin-ecommerce@3.94.2":
+  version "3.94.2"
+  resolved "https://registry.yarnpkg.com/@payloadcms/plugin-ecommerce/-/plugin-ecommerce-3.94.2.tgz#989af545c39db6916f412403ae6db144cb8f2b2d"
+  integrity sha512-qqi2U94OEBb0GvUK/yIK82FE++QbPiLW5Ly4zKagEDgpU1QAj3OhqkxlC+n6Gzb+c6wI2rJZEeJ17MOAgC5Q/w==
+  dependencies:
+    "@payloadcms/translations" "3.94.2"
+    "@payloadcms/ui" "3.94.2"
+    qs-esm "8.0.1"
+
 "@payloadcms/plugin-form-builder@3.94.2":
   version "3.94.2"
   resolved "https://registry.yarnpkg.com/@payloadcms/plugin-form-builder/-/plugin-form-builder-3.94.2.tgz#88cbd7de42019f43d3bd78f939a34663d4850c36"

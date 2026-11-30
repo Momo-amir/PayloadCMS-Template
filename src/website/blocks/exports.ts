@@ -3,6 +3,8 @@ import { MediaGalleryBlock } from './MediaGallery/config'
 import { EmbedBlock } from './Embed/config'
 import { AccordionBlock } from './Accordion/config'
 import { AccountDetailsBlock } from './AccountDetails/config'
+import { OrderHistoryBlock } from './OrderHistory/config'
+import { AddressBookBlock } from './AddressBook/config'
 import { PromoStripBlock } from './PromoStrip/config'
 import { RichTextBlock } from './RichText/config'
 import { PeopleArchiveBlock } from './PeopleArchive/config'
@@ -33,6 +35,8 @@ export default {
       CallToActionBlock,
       UserLoginBlock,
       AccountDetailsBlock,
+      OrderHistoryBlock,
+      AddressBookBlock,
       PeopleArchiveBlock,
       RichTextBlock,
       ColumnsBlock,
