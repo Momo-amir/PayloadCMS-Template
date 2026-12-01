@@ -26,6 +26,7 @@ const ALL_BLOCKS_EXCEPT_LOGIN = [
   'embedBlock',
   'mediaGalleryBlock',
   'priceCardsBlock',
+  'productGridBlock',
 ]
 
 const ALL_BLOCKS = [
@@ -165,7 +166,7 @@ describe('generate() shop plugin', () => {
     const shop = plan.prunedPlugins.find((plugin) => plugin.slug === 'shop')
     expect(shop?.injectsCollections).toEqual(expect.arrayContaining(['products', 'orders', 'carts']))
     expect(plan.prunedBlocks).toEqual(
-      expect.arrayContaining(['orderHistoryBlock', 'addressBookBlock']),
+      expect.arrayContaining(['orderHistoryBlock', 'addressBookBlock', 'productGridBlock']),
     )
   })
 
@@ -173,6 +174,17 @@ describe('generate() shop plugin', () => {
     const plan = generate({ root, outDir: '', keepBlockSlugs: ALL_BLOCKS_EXCEPT_LOGIN, dryRun: true })
     expect(prunedPluginSlugs(plan)).toContain('shop')
     expect(plan.warnings).toContain('Plugin "shop" pruned — it needs block(s): userLoginBlock.')
+  })
+
+  it('prunes the shop with a warning when productGridBlock is not kept', () => {
+    const plan = generate({
+      root,
+      outDir: '',
+      keepBlockSlugs: ALL_BLOCKS.filter((slug) => slug !== 'productGridBlock'),
+      dryRun: true,
+    })
+    expect(prunedPluginSlugs(plan)).toContain('shop')
+    expect(plan.warnings).toContain('Plugin "shop" pruned — it needs block(s): productGridBlock.')
   })
 })
 
@@ -284,6 +296,20 @@ describe('generate() real filesystem output', () => {
     )
     expect(headerActions).toContain('export const headerActions: HeaderAction[] = []')
     expect(headerActions).not.toContain('HeaderCart')
+
+    const customizationConfig = fs.readFileSync(
+      Path.join(outDir, 'src/cms/globals/Customization/config.ts'),
+      'utf8',
+    )
+    expect(customizationConfig).not.toContain('shopPage')
+    expect(customizationConfig).toContain('loginPage')
+
+    const customizationUtilities = fs.readFileSync(
+      Path.join(outDir, 'src/cms/utilities/customization.ts'),
+      'utf8',
+    )
+    expect(customizationUtilities).not.toContain('shopPage')
+    expect(customizationUtilities).not.toContain('getShopPage')
 
     for (const locale of ['da', 'en']) {
       const messages = JSON.parse(

@@ -29,7 +29,10 @@ import { Input } from '@site/components/elements/input'
 import { Label } from '@site/components/elements/label'
 import { Media } from '@site/components/Media'
 
-export const CheckoutPage: React.FC<{ loginPath: string }> = ({ loginPath }) => {
+export const CheckoutPage: React.FC<{ loginPath: string; shopPath: string }> = ({
+  loginPath,
+  shopPath,
+}) => {
   const { logout, user } = useAuth()
   const pathname = usePathname()
   const loginHref = (view?: 'create') => {
@@ -172,7 +175,7 @@ export const CheckoutPage: React.FC<{ loginPath: string }> = ({ loginPath }) => 
     return (
       <div className="w-full items-center py-12 text-primary">
         <p>{t('shop:cart-empty')}</p>
-        <Link className="underline" href="/shop">
+        <Link className="underline" href={shopPath}>
           {t('shop:continue-shopping')}
         </Link>
       </div>

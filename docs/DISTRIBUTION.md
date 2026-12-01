@@ -56,7 +56,8 @@ strings), grouping, sub-block markers. Schema: [`features/overrides.schema.json`
 - Also selectable today: **heros** (HighImpact/MediumImpact/LowImpact via `--heros=`) and **plugins**
   (redirects/form-builder/search/shop via `--plugins=`, which cascades — pruning form-builder also prunes
   `formBlock` and the plugin-injected `forms` collection; pruning `shop` removes the ecommerce plugin,
-  its QuickPay/invoice adapters, the `(shop)` routes and the commerce UI).
+  its QuickPay/invoice adapters, the `(shop)` routes, the commerce UI and the `productGridBlock` with its
+  `shopPage` Customization setting; the shop also requires `productGridBlock`, so deselecting it prunes the shop).
 - **Feature slots for optional plugins.** A plugin that must reach into shared UI does it through a
   slot array, never through inline code: providers go in `featureProviders`
   (`src/providers/features.tsx`) and header buttons in `headerActions`

@@ -112,6 +112,30 @@ export const CustomizationGlobal: GlobalConfig = {
       fields: [
         {
           type: 'group',
+          label: { en: 'Choose Shop page', da: 'Vælg Butiksside' },
+          admin: { width: '50%' },
+          fields: [
+            {
+              name: 'shopPage',
+              type: 'relationship',
+              relationTo: 'pages',
+              label: { en: 'Shop page', da: 'Butiksside' },
+              admin: {
+                description: {
+                  en: 'The page containing the Product Grid block. Used for shop links and product breadcrumbs.',
+                  da: 'Siden med Produktgitter-blokken. Bruges til butikslinks og produkt-brødkrummer.',
+                },
+              },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          type: 'group',
           label: {
             en: 'Branding',
             da: 'Branding',

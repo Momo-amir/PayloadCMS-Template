@@ -5,6 +5,7 @@ import { AccordionBlock } from './Accordion/config'
 import { AccountDetailsBlock } from './AccountDetails/config'
 import { OrderHistoryBlock } from './OrderHistory/config'
 import { AddressBookBlock } from './AddressBook/config'
+import { ProductGridBlock } from './ProductGrid/config'
 import { PromoStripBlock } from './PromoStrip/config'
 import { RichTextBlock } from './RichText/config'
 import { PeopleArchiveBlock } from './PeopleArchive/config'
@@ -37,6 +38,7 @@ export default {
       AccountDetailsBlock,
       OrderHistoryBlock,
       AddressBookBlock,
+      ProductGridBlock,
       PeopleArchiveBlock,
       RichTextBlock,
       ColumnsBlock,

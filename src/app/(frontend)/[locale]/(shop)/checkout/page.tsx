@@ -4,7 +4,8 @@ import type { TypedLocale } from 'payload'
 import React from 'react'
 import { getTranslations } from 'next-intl/server'
 
-import { getCustomization, getLoginPagePath } from '@/cms/utilities/customization'
+import { getCustomization, getLoginPagePath, getShopPage } from '@/cms/utilities/customization'
+import { getPagePath } from '@/utils/paths'
 
 import { CheckoutPage } from '@site/components/commerce/checkout/CheckoutPage.client'
 
@@ -15,13 +16,15 @@ type Args = {
 export default async function Checkout({ params }: Args) {
   const { locale } = await params
   const t = await getTranslations()
-  const loginPath = getLoginPagePath(await getCustomization(locale)())
+  const customization = await getCustomization(locale)()
+  const loginPath = getLoginPagePath(customization)
+  const shopPage = getShopPage(customization)
 
   return (
     <div className="container flex min-h-[90vh] flex-col">
       <h1 className="sr-only">{t('shop:checkout')}</h1>
 
-      <CheckoutPage loginPath={loginPath} />
+      <CheckoutPage loginPath={loginPath} shopPath={shopPage ? getPagePath(shopPage) : '/'} />
     </div>
   )
 }

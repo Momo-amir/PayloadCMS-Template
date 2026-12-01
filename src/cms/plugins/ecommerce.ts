@@ -79,8 +79,20 @@ const ecommerce = ecommercePlugin({
 })
 
 const customerJoins: Field[] = [
-  { name: 'cart', type: 'join', collection: 'carts', on: 'customer', admin: { allowCreate: false } },
-  { name: 'orders', type: 'join', collection: 'orders', on: 'customer', admin: { allowCreate: false } },
+  {
+    name: 'cart',
+    type: 'join',
+    collection: 'carts',
+    on: 'customer',
+    admin: { allowCreate: false },
+  },
+  {
+    name: 'orders',
+    type: 'join',
+    collection: 'orders',
+    on: 'customer',
+    admin: { allowCreate: false },
+  },
   {
     name: 'addresses',
     type: 'join',
@@ -108,15 +120,25 @@ const showCartField: Field = {
   },
 }
 
-const withHeaderCartToggle = (global: GlobalConfig): GlobalConfig =>
-  global.slug === 'header' ? { ...global, fields: [...global.fields, showCartField] } : global
+const withHeaderCartToggle = (global: GlobalConfig): GlobalConfig => {
+  if (global.slug !== 'header') return global
+
+  const languageSwitcherIndex = global.fields.findIndex(
+    (field) => 'name' in field && field.name === 'showLanguageSwitcher',
+  )
+  if (languageSwitcherIndex === -1) {
+    throw new Error('The header global needs a showLanguageSwitcher field to place showCart after.')
+  }
+
+  const fields = [...global.fields]
+  fields.splice(languageSwitcherIndex + 1, 0, showCartField)
+  return { ...global, fields }
+}
 
 // One plugin call keeps the whole shop in this file, so the scaffolder can remove it in one step.
-export const shopPlugin =
-  (): Plugin =>
-  (incomingConfig) =>
-    ecommerce({
-      ...incomingConfig,
-      collections: incomingConfig.collections?.map(withCustomerJoins),
-      globals: incomingConfig.globals?.map(withHeaderCartToggle),
-    })
+export const shopPlugin = (): Plugin => (incomingConfig) =>
+  ecommerce({
+    ...incomingConfig,
+    collections: incomingConfig.collections?.map(withCustomerJoins),
+    globals: incomingConfig.globals?.map(withHeaderCartToggle),
+  })

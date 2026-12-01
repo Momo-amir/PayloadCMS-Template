@@ -151,6 +151,26 @@
       "group": "Account",
       "requiresBlocks": ["userLoginBlock"]
     },
+    "productGridBlock": {
+      "group": "Shop",
+      "patches": [
+        {
+          "file": "src/cms/globals/Customization/config.ts",
+          "find": "    {\n      type: 'row',\n      fields: [\n        {\n          type: 'group',\n          label: { en: 'Choose Shop page', da: 'Vælg Butiksside' },\n          admin: { width: '50%' },\n          fields: [\n            {\n              name: 'shopPage',\n              type: 'relationship',\n              relationTo: 'pages',\n              label: { en: 'Shop page', da: 'Butiksside' },\n              admin: {\n                description: {\n                  en: 'The page containing the Product Grid block. Used for shop links and product breadcrumbs.',\n                  da: 'Siden med Produktgitter-blokken. Bruges til butikslinks og produkt-brødkrummer.',\n                },\n              },\n            },\n          ],\n        },\n      ],\n    },\n",
+          "replace": ""
+        },
+        {
+          "file": "src/cms/utilities/customization.ts",
+          "find": "  shopPage?: HomePageRef\n",
+          "replace": ""
+        },
+        {
+          "file": "src/cms/utilities/customization.ts",
+          "find": "\nexport const getShopPage = (customization: CustomizationData | null): Page | null => {\n  const relation = customization?.shopPage\n  return relation && typeof relation === 'object' ? relation : null\n}\n",
+          "replace": ""
+        }
+      ]
+    },
     "richTextBlock": {
       "group": "Layout",
       "onlyInside": "twoColumnBlock"

@@ -7,13 +7,14 @@ import configPromise from '@/payload.config'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import React, { Suspense, cache } from 'react'
-import { getTranslations } from 'next-intl/server'
 
 import { Breadcrumbs } from '@/website/components/Breadcrumbs'
 import { RenderBlocks } from '@/website/blocks/RenderBlocks'
 import { Gallery } from '@/website/components/commerce/product/Gallery.client'
 import { ProductDescription } from '@/website/components/commerce/product/ProductDescription.client'
 import { generateMeta } from '@/cms/utilities/generateMeta'
+import { getCustomization, getShopPage } from '@/cms/utilities/customization'
+import { getPagePath } from '@/utils/paths'
 
 type Args = {
   params: Promise<{ slug: string; locale: TypedLocale }>
@@ -31,7 +32,7 @@ export default async function ProductPage({ params }: Args) {
 
   if (!product) return notFound()
 
-  const t = await getTranslations()
+  const shopPage = getShopPage(await getCustomization(locale)())
 
   const gallery =
     product.gallery
@@ -43,7 +44,10 @@ export default async function ProductPage({ params }: Args) {
       <div className="container pt-8 pb-8">
         <Breadcrumbs
           className="mb-8"
-          items={[{ label: t('shop:all-products'), url: '/shop' }, { label: product.title }]}
+          items={[
+            ...(shopPage ? [{ label: shopPage.title, url: getPagePath(shopPage) }] : []),
+            { label: product.title },
+          ]}
         />
 
         <div className="flex flex-col gap-12 rounded-lg border border-border bg-surface p-8 md:py-12 lg:flex-row lg:gap-8">

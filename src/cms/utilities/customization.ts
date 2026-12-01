@@ -13,6 +13,7 @@ export type CustomizationData = {
   postsPage?: HomePageRef
   loginPage?: HomePageRef
   accountPage?: HomePageRef
+  shopPage?: HomePageRef
   logoDark?: MediaRef
   logoLight?: MediaRef
 }
@@ -133,4 +134,9 @@ export const toFaviconProps = (
     darkHref,
     appleTouchIcon: lightHref,
   }
+}
+
+export const getShopPage = (customization: CustomizationData | null): Page | null => {
+  const relation = customization?.shopPage
+  return relation && typeof relation === 'object' ? relation : null
 }

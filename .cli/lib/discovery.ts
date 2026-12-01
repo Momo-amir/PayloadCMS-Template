@@ -174,8 +174,8 @@ const SELECTABLE_PLUGINS: DiscoveredPlugin[] = [
       'public/assets/block-icons/order-history.svg',
       'public/assets/block-icons/address-book.svg',
     ],
-    relatedBlocks: ['orderHistoryBlock', 'addressBookBlock'],
-    requiresBlocks: ['userLoginBlock'],
+    relatedBlocks: ['orderHistoryBlock', 'addressBookBlock', 'productGridBlock'],
+    requiresBlocks: ['userLoginBlock', 'productGridBlock'],
     registrations: [
       { file: 'src/providers/features.tsx', symbol: 'ShopProvider' },
       { file: 'src/website/layout/Header/actions.ts', symbol: 'HeaderCart' },
