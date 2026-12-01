@@ -1,41 +1,42 @@
-import * as migration_20251223_184311 from './20251223_184311'
-import * as migration_20260114_175151 from './20260114_175151'
-import * as migration_20260115_162244 from './20260115_162244'
-import * as migration_20260115_205213 from './20260115_205213'
-import * as migration_20260121_145948 from './20260121_145948'
-import * as migration_20260122_095942 from './20260122_095942'
-import * as migration_20260126_150339 from './20260126_150339'
-import * as migration_20260126_172242 from './20260126_172242'
-import * as migration_20260131_130950 from './20260131_130950'
-import * as migration_20260203_103420 from './20260203_103420'
-import * as migration_20260204_132240 from './20260204_132240'
-import * as migration_20260206_115512 from './20260206_115512'
-import * as migration_20260206_161338 from './20260206_161338'
-import * as migration_20260206_214648 from './20260206_214648'
-import * as migration_20260207_132601 from './20260207_132601'
-import * as migration_20260208_173622 from './20260208_173622'
-import * as migration_20260208_181825 from './20260208_181825'
-import * as migration_20260209_145009 from './20260209_145009'
-import * as migration_20260212_082131 from './20260212_082131'
-import * as migration_20260213_142705 from './20260213_142705'
-import * as migration_20260219_101245 from './20260219_101245'
-import * as migration_20260219_175207 from './20260219_175207'
-import * as migration_20260220_101358 from './20260220_101358'
-import * as migration_20260220_122235 from './20260220_122235'
-import * as migration_20260220_151034 from './20260220_151034'
-import * as migration_20260220_190505 from './20260220_190505'
-import * as migration_20260221_133312 from './20260221_133312'
-import * as migration_20260311_155848 from './20260311_155848'
-import * as migration_20260316_144119 from './20260316_144119'
-import * as migration_20260320_092933 from './20260320_092933'
-import * as migration_20260714_133925 from './20260714_133925'
-import * as migration_20260717_115157 from './20260717_115157'
-import * as migration_20260717_124933 from './20260717_124933'
-import * as migration_20260720_153751 from './20260720_153751'
-import * as migration_20260720_154222 from './20260720_154222'
-import * as migration_20260721_100200 from './20260721_100200'
-import * as migration_20260923_113720 from './20260923_113720'
-import * as migration_20261201_090059 from './20261201_090059'
+import * as migration_20251223_184311 from './20251223_184311';
+import * as migration_20260114_175151 from './20260114_175151';
+import * as migration_20260115_162244 from './20260115_162244';
+import * as migration_20260115_205213 from './20260115_205213';
+import * as migration_20260121_145948 from './20260121_145948';
+import * as migration_20260122_095942 from './20260122_095942';
+import * as migration_20260126_150339 from './20260126_150339';
+import * as migration_20260126_172242 from './20260126_172242';
+import * as migration_20260131_130950 from './20260131_130950';
+import * as migration_20260203_103420 from './20260203_103420';
+import * as migration_20260204_132240 from './20260204_132240';
+import * as migration_20260206_115512 from './20260206_115512';
+import * as migration_20260206_161338 from './20260206_161338';
+import * as migration_20260206_214648 from './20260206_214648';
+import * as migration_20260207_132601 from './20260207_132601';
+import * as migration_20260208_173622 from './20260208_173622';
+import * as migration_20260208_181825 from './20260208_181825';
+import * as migration_20260209_145009 from './20260209_145009';
+import * as migration_20260212_082131 from './20260212_082131';
+import * as migration_20260213_142705 from './20260213_142705';
+import * as migration_20260219_101245 from './20260219_101245';
+import * as migration_20260219_175207 from './20260219_175207';
+import * as migration_20260220_101358 from './20260220_101358';
+import * as migration_20260220_122235 from './20260220_122235';
+import * as migration_20260220_151034 from './20260220_151034';
+import * as migration_20260220_190505 from './20260220_190505';
+import * as migration_20260221_133312 from './20260221_133312';
+import * as migration_20260311_155848 from './20260311_155848';
+import * as migration_20260316_144119 from './20260316_144119';
+import * as migration_20260320_092933 from './20260320_092933';
+import * as migration_20260714_133925 from './20260714_133925';
+import * as migration_20260717_115157 from './20260717_115157';
+import * as migration_20260717_124933 from './20260717_124933';
+import * as migration_20260720_153751 from './20260720_153751';
+import * as migration_20260720_154222 from './20260720_154222';
+import * as migration_20260721_100200 from './20260721_100200';
+import * as migration_20260923_113720 from './20260923_113720';
+import * as migration_20261201_080510 from './20261201_080510';
+import * as migration_20261201_101729 from './20261201_101729';
 
 export const migrations = [
   {
@@ -224,8 +225,13 @@ export const migrations = [
     name: '20260923_113720',
   },
   {
-    up: migration_20261201_090059.up,
-    down: migration_20261201_090059.down,
-    name: '20261201_090059',
+    up: migration_20261201_080510.up,
+    down: migration_20261201_080510.down,
+    name: '20261201_080510',
   },
-]
+  {
+    up: migration_20261201_101729.up,
+    down: migration_20261201_101729.down,
+    name: '20261201_101729'
+  },
+];
