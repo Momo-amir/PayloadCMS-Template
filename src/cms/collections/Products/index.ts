@@ -21,6 +21,9 @@ import { ContentBlock } from '@site/blocks/Content/config'
 import { MediaBlock } from '@site/blocks/Media/config'
 import { generatePreviewPath } from '@/cms/utilities/generatePreviewPath'
 
+// The block's dbName is a whole table name, so a second parent needs its own or it writes into Pages' table.
+const productsCallToActionBlock = { ...CallToActionBlock, dbName: 'products_cta' }
+
 const productPreviewPath = (slug: unknown, req: PayloadRequest) =>
   typeof slug === 'string' && slug
     ? generatePreviewPath({ slug, collection: 'products', path: `/products/${slug}`, req })
@@ -114,7 +117,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [CallToActionBlock, ContentBlock, MediaBlock],
+              blocks: [productsCallToActionBlock, ContentBlock, MediaBlock],
             },
           ],
         },

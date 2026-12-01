@@ -11,7 +11,7 @@ interface OrderHistoryProps {
   title?: string | null
 }
 
-// Renders nothing for guests: the Account Details block on the same page shows the sign-in prompt.
+// Guests see nothing here, because the Account Details block on the same page shows the sign-in prompt.
 export const OrderHistory: React.FC<OrderHistoryProps> = async ({ title }) => {
   const payload = await getPayload({ config: configPromise })
   const { user } = await payload.auth({ headers: await getHeaders() })

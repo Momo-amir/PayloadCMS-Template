@@ -118,8 +118,7 @@ function planPrune(
   const d = discover(root)
   const warnings: string[] = []
 
-  // Plugins: prune any selectable plugin not in the keep list (undefined = keep all), or whose
-  // required blocks are not kept. A pruned plugin also removes its injected collections and blocks.
+  // A plugin without its required blocks cannot compile, so prune it even when the caller keeps it.
   const prunedPlugins: PluginPrune[] = []
   const pluginForcePruneBlocks = new Set<string>()
   const pluginPrunedCollSlugs = new Set<string>()

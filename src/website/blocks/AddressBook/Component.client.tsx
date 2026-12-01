@@ -12,7 +12,7 @@ interface AddressBookProps {
   title?: string | null
 }
 
-// Renders nothing for guests: the Account Details block on the same page shows the sign-in prompt.
+// Guests see nothing here, because the Account Details block on the same page shows the sign-in prompt.
 export const AddressBook: React.FC<AddressBookProps> = ({ title }) => {
   const { user } = useAuth()
   const t = useTranslations()
