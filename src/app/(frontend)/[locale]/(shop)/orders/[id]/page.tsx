@@ -7,8 +7,6 @@ import { getPayload } from 'payload'
 import configPromise from '@/payload.config'
 import { headers as getHeaders } from 'next/headers'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
-import { IconChevronLeft } from '@tabler/icons-react'
 import { getTranslations } from 'next-intl/server'
 
 import { formatDateTime } from '@/cms/utilities/formatDateTime'
@@ -17,7 +15,7 @@ import { AddressItem } from '@site/components/commerce/addresses/AddressItem.cli
 import { OrderStatus } from '@site/components/commerce/OrderStatus'
 import { Price } from '@site/components/commerce/Price.client'
 import { ProductItem } from '@site/components/commerce/ProductItem'
-import { Button } from '@site/components/elements/button'
+import { Breadcrumbs } from '@site/components/Breadcrumbs'
 
 export const dynamic = 'force-dynamic'
 
@@ -121,20 +119,16 @@ export default async function Order({ params, searchParams }: PageProps) {
   return (
     <div className="container py-16">
       <div className="mb-6 flex items-center justify-between gap-8">
-        {user ? (
-          <div className="flex gap-4">
-            <Button asChild variant="ghost">
-              <Link href={accountPath}>
-                <IconChevronLeft className="size-4" />
-                {t('shop:all-orders')}
-              </Link>
-            </Button>
-          </div>
-        ) : (
-          <div></div>
+        {user && (
+          <Breadcrumbs
+            items={[
+              { label: t('shop:all-orders'), url: accountPath },
+              { label: t('shop:order-number', { id: order.id }) },
+            ]}
+          />
         )}
 
-        <h1 className="rounded bg-primary/10 px-2 font-mono text-sm uppercase tracking-[0.07em] text-primary">
+        <h1 className="ml-auto rounded bg-primary/10 px-2 font-mono text-sm uppercase tracking-[0.07em] text-primary">
           <span>{t('shop:order-number', { id: order.id })}</span>
         </h1>
       </div>

@@ -7,6 +7,29 @@ import type { Media as MediaType } from '@/payload-types'
 
 import { renderChildField, TwoBlockField } from './fields'
 
+type BackgroundVariant = 'default' | 'accent' | 'secondary' | 'dark' | 'neutral'
+type TextColorMode = 'white' | 'black'
+type ContentTheme = 'dark' | 'light'
+
+// Children use theme tokens, so a scoped data-theme makes forms, links and buttons match the background.
+const THEME_BY_TEXT_COLOR: Record<TextColorMode, ContentTheme> = {
+  white: 'dark',
+  black: 'light',
+}
+
+const BACKGROUND_VARIANT_STYLES: Record<BackgroundVariant, { bg: string; theme?: ContentTheme }> = {
+  default: { bg: 'bg-background' },
+  accent: { bg: 'bg-accent', theme: 'dark' },
+  secondary: { bg: 'bg-secondary', theme: 'dark' },
+  dark: { bg: 'bg-black', theme: 'dark' },
+  neutral: { bg: 'bg-neutral', theme: 'light' },
+}
+
+const TEXT_CLASS_BY_THEME: Record<ContentTheme, string> = {
+  dark: 'text-white',
+  light: 'text-black',
+}
+
 export const TwoBlock: React.FC<{
   left?: TwoBlockField[]
   right?: TwoBlockField[]
@@ -14,8 +37,8 @@ export const TwoBlock: React.FC<{
   enableBackground?: boolean
   backgroundMode?: 'color' | 'media'
   backgroundMedia?: MediaType | number | null
-  backgroundVariant?: 'default' | 'accent' | 'secondary' | 'dark' | 'neutral'
-  textColorMode?: 'white' | 'black'
+  backgroundVariant?: BackgroundVariant
+  textColorMode?: TextColorMode
 }> = ({
   left = [],
   right = [],
@@ -29,30 +52,15 @@ export const TwoBlock: React.FC<{
   const hasBg = Boolean(backgroundColor)
   const hasBackgroundEnabled = enableBackground
   const rightHasMedia = right.some((field) => field.blockType === 'mediaBlock')
-  const textWhite = 'text-white'
-  const textBlack = 'text-black'
-  const textClassByColor = {
-    white: textWhite,
-    black: textBlack,
-  } as const
-  const colorVariantStyles: Record<
-    NonNullable<React.ComponentProps<typeof TwoBlock>['backgroundVariant']>,
-    { bg: string; text: string }
-  > = {
-    default: { bg: 'bg-background', text: textBlack },
-    accent: { bg: 'bg-accent', text: textWhite },
-    secondary: { bg: 'bg-secondary', text: textWhite },
-    dark: { bg: 'bg-black', text: textWhite },
-    neutral: { bg: 'bg-neutral', text: textBlack },
-  }
-  const colorVariantStyle = colorVariantStyles[backgroundVariant]
+  const backgroundVariantStyle = BACKGROUND_VARIANT_STYLES[backgroundVariant]
   const showMedia =
     backgroundMode === 'media' && backgroundMedia && typeof backgroundMedia === 'object'
-  const forcedTextClass = hasBackgroundEnabled
+  const contentTheme = hasBackgroundEnabled
     ? showMedia
-      ? textClassByColor[textColorMode]
-      : colorVariantStyle.text
+      ? THEME_BY_TEXT_COLOR[textColorMode]
+      : backgroundVariantStyle.theme
     : undefined
+  const forcedTextClass = contentTheme ? TEXT_CLASS_BY_THEME[contentTheme] : undefined
 
   const gridClasses = cn(
     'grid grid-cols-1 md:grid-cols-2 items-center gap-y-6',
@@ -82,13 +90,16 @@ export const TwoBlock: React.FC<{
                   />
                 )
               ) : (
-                <div className={cn('w-full h-full', colorVariantStyle.bg)} />
+                <div className={cn('w-full h-full', backgroundVariantStyle.bg)} />
               )}
             </div>
           )}
 
           {/* Content Layer */}
-          <div className={cn('relative z-10', hasBackgroundEnabled && 'container')}>
+          <div
+            className={cn('relative z-10', hasBackgroundEnabled && 'container', contentTheme && 'text-primary')}
+            data-theme={contentTheme}
+          >
             <div className={gridClasses}>
               {[left, right].map((column, colIdx) => {
                 const colClass = cn(

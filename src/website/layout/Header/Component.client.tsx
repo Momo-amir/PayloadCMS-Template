@@ -76,7 +76,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
   return (
     <header
       className={cn(
-        'sticky top-0 z-30 transition-colors ease-out duration-200  border-b border-transparent',
+        'sticky top-0 z-30 text-primary transition-colors ease-out duration-200 border-b border-transparent',
         isScrolled ? 'bg-base' : 'bg-transparent',
       )}
       data-theme={headerTheme ?? undefined}

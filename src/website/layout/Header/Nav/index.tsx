@@ -40,7 +40,7 @@ const DropdownItem: React.FC<{ item: NavItem }> = ({ item }) => {
       </Button>
 
       <div
-        className={`absolute top-full left-0 mt-2 min-w-40 bg-base rounded-xl px-2 py-2 flex flex-col gap-1 shadow-md transition-all duration-200 origin-top ${
+        className={`absolute top-full left-0 mt-2 min-w-40 rounded-xl border border-border bg-surface px-2 py-2 text-primary flex flex-col gap-1 shadow-md transition-all duration-200 origin-top ${
           isOpen
             ? 'opacity-100 scale-y-100 pointer-events-auto'
             : 'opacity-0 scale-y-0 pointer-events-none'

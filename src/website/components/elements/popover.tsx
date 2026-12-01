@@ -157,7 +157,7 @@ export const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentPro
         {...props}
         aria-hidden={!open}
         className={cn(
-          'absolute top-full z-30 mt-2 min-w-44 rounded-xl bg-base px-2 py-2 shadow-md transition-all duration-200',
+          'absolute top-full z-30 mt-2 min-w-44 rounded-xl border border-border bg-surface px-2 py-2 text-primary shadow-md transition-all duration-200',
           alignClassName[align],
           open
             ? 'pointer-events-auto scale-y-100 opacity-100'

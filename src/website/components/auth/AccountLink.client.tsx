@@ -59,7 +59,7 @@ export const AccountLink: React.FC<AccountLinkProps> = ({ loginPath, accountPath
           <p className="truncate px-2 py-1 text-sm text-primary/60">{user.name || user.email}</p>
           {accountPath && accountPath !== loginPath && (
             <Link
-              className="rounded px-2 py-1 hover:bg-accent/10"
+              className="rounded px-2 py-1 hover:bg-neutral/70 dark:hover:bg-base"
               href={accountPath}
               role="menuitem"
             >
@@ -67,7 +67,7 @@ export const AccountLink: React.FC<AccountLinkProps> = ({ loginPath, accountPath
             </Link>
           )}
           <button
-            className="rounded px-2 py-1 text-left hover:bg-accent/10"
+            className="rounded px-2 py-1 text-left hover:bg-neutral/70 dark:hover:bg-base"
             onClick={async () => {
               try {
                 await logout()

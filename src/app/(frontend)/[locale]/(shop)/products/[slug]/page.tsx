@@ -6,12 +6,10 @@ import { getPayload } from 'payload'
 import configPromise from '@/payload.config'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
 import React, { Suspense, cache } from 'react'
-import { IconChevronLeft } from '@tabler/icons-react'
 import { getTranslations } from 'next-intl/server'
 
-import { Button } from '@/website/components/elements/button'
+import { Breadcrumbs } from '@/website/components/Breadcrumbs'
 import { RenderBlocks } from '@/website/blocks/RenderBlocks'
 import { Gallery } from '@/website/components/commerce/product/Gallery.client'
 import { ProductDescription } from '@/website/components/commerce/product/ProductDescription.client'
@@ -43,12 +41,10 @@ export default async function ProductPage({ params }: Args) {
   return (
     <main>
       <div className="container pt-8 pb-8">
-        <Button asChild variant="ghost" className="mb-4">
-          <Link href="/shop">
-            <IconChevronLeft className="size-4" />
-            {t('shop:all-products')}
-          </Link>
-        </Button>
+        <Breadcrumbs
+          className="mb-8"
+          items={[{ label: t('shop:all-products'), url: '/shop' }, { label: product.title }]}
+        />
 
         <div className="flex flex-col gap-12 rounded-lg border border-border bg-surface p-8 md:py-12 lg:flex-row lg:gap-8">
           <div className="h-full w-full basis-full lg:basis-1/2">
