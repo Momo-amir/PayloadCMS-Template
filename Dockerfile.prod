@@ -21,8 +21,7 @@ ENV NEXT_PUBLIC_GA_MEASUREMENT_ID=$NEXT_PUBLIC_GA_MEASUREMENT_ID
 RUN yarn _generate:importmap
 RUN yarn _generate:types
 
-# Try full static generation first; if it fails (e.g., no DB at build time),
-# fall back to compile-only mode which doesn't require a DB.
+# Compile mode needs no database at build time.
 RUN yarn build --experimental-build-mode compile
 
 # Production image, copy all the files and run next
@@ -54,10 +53,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
 
-# Install production dependencies needed for Payload CLI in runtime
-# Copy manifest files and install only prod deps (for payload, cross-env, etc.)
+# The Payload CLI runs the migrations at start. Clean the yarn cache in the same layer.
 COPY package.json yarn.lock ./
-RUN yarn install --production --frozen-lockfile
+RUN yarn install --production --frozen-lockfile && yarn cache clean
 
 # Copy files needed by Payload CLI at runtime
 COPY tsconfig.json ./tsconfig.json

@@ -83,14 +83,14 @@ export interface DiscoveredPlugin {
   ownedFiles: string[] // repo-relative files that exist solely to configure this plugin
   relatedBlocks: string[] // block slugs that become meaningless without this plugin
   ownedHero?: DiscoveredHero // a hero that is meaningless without this plugin (pruned with it)
-  requiresBlocks?: string[] // blocks whose files the plugin imports; without them it is pruned too
-  registrations?: PluginRegistration[] // entries in shared feature-slot arrays, removed with the plugin
-  messagePrefix?: string // i18n message keys with this prefix are removed with the plugin
+  requiresBlocks?: string[] // blocks whose files the plugin imports; pruning removes the plugin without them
+  registrations?: PluginRegistration[] // entries in shared feature-slot arrays; pruning removes them with the plugin
+  messagePrefix?: string // pruning removes the i18n message keys with this prefix
 }
 
 export interface PluginRegistration {
   file: string // repo-relative file that holds the slot array
-  symbol: string // the array entry (and its import) to remove
+  symbol: string // the array entry and its import
 }
 
 export interface Discovery {

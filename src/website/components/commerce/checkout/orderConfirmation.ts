@@ -5,7 +5,7 @@ export const rememberCheckoutEmail = (email: string): void => {
   try {
     if (email) sessionStorage.setItem(CHECKOUT_EMAIL_KEY, email)
   } catch {
-    // Without storage, a guest return falls back to the receipt email.
+    // Without storage, the guest gets the receipt by email instead.
   }
 }
 
@@ -21,7 +21,7 @@ export const forgetCheckoutEmail = (): void => {
   try {
     sessionStorage.removeItem(CHECKOUT_EMAIL_KEY)
   } catch {
-    // Nothing to remove.
+    // Blocked storage means that the email was never stored.
   }
 }
 

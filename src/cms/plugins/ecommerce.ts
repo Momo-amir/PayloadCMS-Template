@@ -18,7 +18,7 @@ const paymentMethods = [
   quickpayAdapter({
     allowTestMode: process.env.QUICKPAY_ALLOW_TEST_MODE === 'true',
     apiKey: process.env.QUICKPAY_API_KEY,
-    // Digital products are delivered at once, which QuickPay allows to capture at once.
+    // QuickPay allows an instant capture because the shop delivers digital products at once.
     autoCapture: process.env.QUICKPAY_AUTO_CAPTURE !== 'false',
     // Only the callback must be public, so a dev tunnel can serve it while the buyer stays on localhost.
     callbackBaseURL: process.env.QUICKPAY_CALLBACK_BASE_URL,

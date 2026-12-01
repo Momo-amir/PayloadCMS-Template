@@ -28,8 +28,7 @@ const findTransactionByPaymentID = async (req: PayloadRequest, paymentID: number
   return result.docs.length === 1 ? result.docs[0] : undefined
 }
 
-// Mirrors the plugin's finalizeOrder, which is not exported, so an order is created even when
-// the buyer never returns from the payment window (for example after MobilePay).
+// The plugin does not export finalizeOrder, so this copy creates the order when the buyer never returns (MobilePay).
 const settleTransaction = async (req: PayloadRequest, transaction: Transaction) => {
   const claimed = await req.payload.db.updateOne({
     collection: 'transactions',
