@@ -4,6 +4,7 @@ import { isAdmin, isAdminFieldLevel } from '../../access/isAdmin'
 import { isAdminOrSelf } from '../../access/isAdminOrSelf'
 import { canEditUserRoles } from '../../access/canEditUserRoles'
 import { ensureFirstUserIsAdmin } from '../../access/ensureFirstUserIsAdmin'
+import { generateResetPasswordEmail } from './generateResetPasswordEmail'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -19,26 +20,12 @@ export const Users: CollectionConfig = {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'Lax',
     },
+    forgotPassword: {
+      generateEmailHTML: generateResetPasswordEmail,
+    },
   },
   admin: {
     useAsTitle: 'name',
-  },
-  hooks: {
-    afterOperation: [
-      async ({ operation, req }) => {
-        if (operation === 'login') {
-          const roles: string[] = req.user?.roles || []
-          const isPrivileged = roles.includes('admin') || roles.includes('editor')
-          // Allow website-origin logins to proceed if special header present. or add an endpoint for this
-          const websiteAuth =
-            typeof req.headers?.get === 'function' ? req.headers.get('x-website-auth') : undefined
-          if (!isPrivileged && !websiteAuth) {
-            // Throwing aborts login response for admin panel attempts.
-            throw new Error('Unauthorized: standard users must use website login flow.')
-          }
-        }
-      },
-    ],
   },
   access: {
     create: () => true,

@@ -1,4 +1,3 @@
-import { AccountDetailsBlock } from '../AccountDetails/config'
 import { ArchiveBlock } from '../Archive/config'
 import { CallToActionBlock } from '../CallToAction/config'
 import { FormBlock } from '../Form/config'
@@ -30,7 +29,6 @@ export const TwoColumnBlock: ComponentBlock = {
         MediaBlock,
         RichTextBlock,
         UserLoginBlock,
-        AccountDetailsBlock,
         EmbedBlock,
       ],
       label: 'Left Column',
@@ -46,7 +44,6 @@ export const TwoColumnBlock: ComponentBlock = {
         MediaBlock,
         RichTextBlock,
         UserLoginBlock,
-        AccountDetailsBlock,
         EmbedBlock,
       ],
       label: 'Right Column',

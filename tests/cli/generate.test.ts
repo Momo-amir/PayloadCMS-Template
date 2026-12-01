@@ -29,13 +29,7 @@ const ALL_BLOCKS_EXCEPT_LOGIN = [
   'productGridBlock',
 ]
 
-const ALL_BLOCKS = [
-  ...ALL_BLOCKS_EXCEPT_LOGIN,
-  'userLoginBlock',
-  'accountDetailsBlock',
-  'orderHistoryBlock',
-  'addressBookBlock',
-]
+const ALL_BLOCKS = [...ALL_BLOCKS_EXCEPT_LOGIN, 'userLoginBlock', 'audienceVariantsBlock']
 
 describe('generate() closure correctness', () => {
   it('keeping every block prunes nothing', () => {
@@ -83,29 +77,24 @@ describe('generate() closure correctness', () => {
 })
 
 describe('generate() requiresBlocks cascade', () => {
-  it('force-prunes accountDetailsBlock when userLoginBlock is deselected, with a warning', () => {
+  it('force-prunes audienceVariantsBlock when userLoginBlock is deselected, with a warning', () => {
     const plan = generate({
       root,
       outDir: '',
-      keepBlockSlugs: ['accordionBlock', 'contentBlock'],
+      keepBlockSlugs: ['accordionBlock', 'contentBlock', 'audienceVariantsBlock'],
       dryRun: true,
     })
     expect(plan.prunedBlocks).toContain('userLoginBlock')
-    expect(plan.prunedBlocks).toContain('accountDetailsBlock')
+    expect(plan.prunedBlocks).toContain('audienceVariantsBlock')
     expect(plan.warnings).toContain(
-      'Block "accountDetailsBlock" removed — requires pruned block(s): userLoginBlock.',
+      'Block "audienceVariantsBlock" removed — requires pruned block(s): userLoginBlock.',
     )
   })
 
-  it('keeps accountDetailsBlock when userLoginBlock is explicitly kept', () => {
-    const plan = generate({
-      root,
-      outDir: '',
-      keepBlockSlugs: [...ALL_BLOCKS_EXCEPT_LOGIN, 'userLoginBlock', 'accountDetailsBlock'],
-      dryRun: true,
-    })
+  it('keeps audienceVariantsBlock when userLoginBlock is explicitly kept', () => {
+    const plan = generate({ root, outDir: '', keepBlockSlugs: ALL_BLOCKS, dryRun: true })
     expect(plan.keptBlocks).toContain('userLoginBlock')
-    expect(plan.keptBlocks).toContain('accountDetailsBlock')
+    expect(plan.keptBlocks).toContain('audienceVariantsBlock')
   })
 })
 
@@ -164,14 +153,19 @@ describe('generate() shop plugin', () => {
       dryRun: true,
     })
     const shop = plan.prunedPlugins.find((plugin) => plugin.slug === 'shop')
-    expect(shop?.injectsCollections).toEqual(expect.arrayContaining(['products', 'orders', 'carts']))
-    expect(plan.prunedBlocks).toEqual(
-      expect.arrayContaining(['orderHistoryBlock', 'addressBookBlock', 'productGridBlock']),
+    expect(shop?.injectsCollections).toEqual(
+      expect.arrayContaining(['products', 'orders', 'carts']),
     )
+    expect(plan.prunedBlocks).toContain('productGridBlock')
   })
 
   it('prunes the shop with a warning when userLoginBlock is not kept', () => {
-    const plan = generate({ root, outDir: '', keepBlockSlugs: ALL_BLOCKS_EXCEPT_LOGIN, dryRun: true })
+    const plan = generate({
+      root,
+      outDir: '',
+      keepBlockSlugs: ALL_BLOCKS_EXCEPT_LOGIN,
+      dryRun: true,
+    })
     expect(prunedPluginSlugs(plan)).toContain('shop')
     expect(plan.warnings).toContain('Plugin "shop" pruned — it needs block(s): userLoginBlock.')
   })
@@ -208,7 +202,9 @@ describe('generate() real filesystem output', () => {
       'utf8',
     )
     expect(richTextHub).toContain('SerializedBlockNode<\n      never\n    >')
-    expect(richTextHub).not.toMatch(/CodeBlockProps|MediaBlockProps|ColumnsBlockProps|BannerBlockProps|CTABlockProps/)
+    expect(richTextHub).not.toMatch(
+      /CodeBlockProps|MediaBlockProps|ColumnsBlockProps|BannerBlockProps|CTABlockProps/,
+    )
   })
 
   it('leaves a single-member NodeTypes union as a bare type reference, not wrapped in `never`', () => {
@@ -245,20 +241,31 @@ describe('generate() real filesystem output', () => {
     expect(fs.existsSync(Path.join(outDir, 'src/providers/Auth'))).toBe(false)
     expect(fs.existsSync(Path.join(outDir, 'src/website/components/auth'))).toBe(false)
     expect(fs.existsSync(Path.join(outDir, 'src/cms/globals/LoginConfig'))).toBe(false)
+    expect(fs.existsSync(Path.join(outDir, 'src/app/(frontend)/[locale]/(account)'))).toBe(false)
 
-    const providersIndex = fs.readFileSync(Path.join(outDir, 'src/providers/index.tsx'), 'utf8')
-    expect(providersIndex).not.toContain("from './Auth'")
-    expect(providersIndex).not.toContain('<AuthProvider>')
-
-    const payloadConfig = fs.readFileSync(Path.join(outDir, 'src/payload.config.ts'), 'utf8')
-    expect(payloadConfig).not.toContain('LoginConfig')
-
-    const headerClient = fs.readFileSync(
-      Path.join(outDir, 'src/website/layout/Header/Component.client.tsx'),
+    const usersConfig = fs.readFileSync(
+      Path.join(outDir, 'src/cms/collections/Users/index.ts'),
       'utf8',
     )
-    expect(headerClient).not.toContain("from '@/website/components/auth/AccountLink.client'")
-    expect(headerClient).not.toContain('<AccountLink')
+    expect(usersConfig).not.toContain('generateResetPasswordEmail')
+
+    expect(fs.existsSync(Path.join(outDir, 'src/cms/visibility'))).toBe(false)
+    const pagesConfig = fs.readFileSync(
+      Path.join(outDir, 'src/cms/collections/Pages/index.ts'),
+      'utf8',
+    )
+    expect(pagesConfig).not.toContain('isibility')
+    expect(pagesConfig).not.toContain('hideUnmatchedVariants')
+    expect(pagesConfig).not.toContain('contentAccessField')
+    expect(pagesConfig).not.toContain('readGatedContent')
+
+    for (const renderer of ['page-renderer.tsx', 'post-renderer.tsx']) {
+      const source = fs.readFileSync(
+        Path.join(outDir, 'src/app/(frontend)/[locale]', renderer),
+        'utf8',
+      )
+      expect(source).not.toContain('GatedContent')
+    }
   })
 
   it('removes the shop files, plugin call and package when the shop is pruned', () => {
@@ -286,7 +293,10 @@ describe('generate() real filesystem output', () => {
     const packageJson = fs.readFileSync(Path.join(outDir, 'package.json'), 'utf8')
     expect(packageJson).not.toContain('@payloadcms/plugin-ecommerce')
 
-    const featureProviders = fs.readFileSync(Path.join(outDir, 'src/providers/features.tsx'), 'utf8')
+    const featureProviders = fs.readFileSync(
+      Path.join(outDir, 'src/providers/features.tsx'),
+      'utf8',
+    )
     expect(featureProviders).toContain('const featureProviders: FeatureProvider[] = []')
     expect(featureProviders).not.toContain('ShopProvider')
 
@@ -302,7 +312,15 @@ describe('generate() real filesystem output', () => {
       'utf8',
     )
     expect(customizationConfig).not.toContain('shopPage')
-    expect(customizationConfig).toContain('loginPage')
+
+    const accountLinks = fs.readFileSync(
+      Path.join(outDir, 'src/website/components/auth/accountLinks.ts'),
+      'utf8',
+    )
+    expect(accountLinks).toContain('export const accountLinks: AccountLinkItem[] = []')
+    expect(fs.existsSync(Path.join(outDir, 'src/app/(frontend)/[locale]/(account)/account'))).toBe(
+      true,
+    )
 
     const customizationUtilities = fs.readFileSync(
       Path.join(outDir, 'src/cms/utilities/customization.ts'),

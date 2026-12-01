@@ -8,6 +8,7 @@ import { draftMode } from 'next/headers'
 import { unstable_cache } from 'next/cache'
 import React, { cache } from 'react'
 import RichText from '@/website/components/RichText'
+import { GatedContent } from '@/website/components/auth/GatedContent'
 
 import type { Post } from '@/payload-types'
 
@@ -51,12 +52,14 @@ export function renderPostContent({
           />
         </div>
         <div className="container">
-          <RichText
-            className="max-w-3xl mx-auto"
-            data={post.content}
-            enableGutter={false}
-            postsBasePath={postsBasePath}
-          />
+          <GatedContent document={post} redirectPath={url}>
+            <RichText
+              className="max-w-3xl mx-auto"
+              data={post.content}
+              enableGutter={false}
+              postsBasePath={postsBasePath}
+            />
+          </GatedContent>
           {post.relatedPosts && post.relatedPosts.length > 0 && (
             <RelatedPosts
               className="mt-24 max-w-208 lg:grid lg:grid-cols-subgrid col-start-1 col-span-3 grid-rows-[2fr]"

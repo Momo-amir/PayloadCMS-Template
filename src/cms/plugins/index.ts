@@ -18,6 +18,7 @@ import { copyFormActionToSubmission } from '@/cms/forms/copyFormActionToSubmissi
 import { runFormAction } from '@/cms/forms/runFormAction'
 import { People } from '../collections/People'
 import { shopPlugin } from './ecommerce'
+import { isAdminOrEditor } from '../access/isAdmin'
 
 const generateTitle: GenerateTitle<Post | Page> = ({ doc }) => {
   return doc?.title ? `${doc.title} | Kollab Website Template` : 'Kollab Website Template'
@@ -33,6 +34,11 @@ export const plugins: Plugin[] = [
   redirectsPlugin({
     collections: ['pages', 'posts'],
     overrides: {
+      access: {
+        create: isAdminOrEditor,
+        update: isAdminOrEditor,
+        delete: isAdminOrEditor,
+      },
       labels: {
         singular: {
           en: 'Redirect',
@@ -79,6 +85,11 @@ export const plugins: Plugin[] = [
       privacyPolicy: privacyPolicyField,
     },
     formOverrides: {
+      access: {
+        create: isAdminOrEditor,
+        update: isAdminOrEditor,
+        delete: isAdminOrEditor,
+      },
       labels: {
         singular: {
           en: 'Form',
@@ -137,6 +148,10 @@ export const plugins: Plugin[] = [
       },
     },
     formSubmissionOverrides: {
+      access: {
+        read: isAdminOrEditor,
+        delete: isAdminOrEditor,
+      },
       labels: {
         singular: {
           en: 'Form Submission',
@@ -169,6 +184,10 @@ export const plugins: Plugin[] = [
     beforeSync: beforeSyncWithSearch,
     localize: true,
     searchOverrides: {
+      access: {
+        update: isAdminOrEditor,
+        delete: isAdminOrEditor,
+      },
       labels: {
         singular: {
           en: 'Search Result',

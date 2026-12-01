@@ -2,9 +2,7 @@ import { PriceCardsBlock } from './PriceCards/config'
 import { MediaGalleryBlock } from './MediaGallery/config'
 import { EmbedBlock } from './Embed/config'
 import { AccordionBlock } from './Accordion/config'
-import { AccountDetailsBlock } from './AccountDetails/config'
-import { OrderHistoryBlock } from './OrderHistory/config'
-import { AddressBookBlock } from './AddressBook/config'
+import { AudienceVariantsBlock } from './AudienceVariants/config'
 import { ProductGridBlock } from './ProductGrid/config'
 import { PromoStripBlock } from './PromoStrip/config'
 import { RichTextBlock } from './RichText/config'
@@ -35,9 +33,6 @@ export default {
       CardBlock,
       CallToActionBlock,
       UserLoginBlock,
-      AccountDetailsBlock,
-      OrderHistoryBlock,
-      AddressBookBlock,
       ProductGridBlock,
       PeopleArchiveBlock,
       RichTextBlock,
@@ -47,6 +42,7 @@ export default {
       EmbedBlock,
       MediaGalleryBlock,
       PriceCardsBlock,
+      AudienceVariantsBlock,
     ] satisfies ComponentBlock[])
   ),
 }

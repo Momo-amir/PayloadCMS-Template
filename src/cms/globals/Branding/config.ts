@@ -1,9 +1,10 @@
 import type { GlobalConfig } from 'payload'
+import { isAdminOrEditor } from '@/cms/access/isAdmin'
 import { revalidateBranding } from './hooks/revalidateBranding'
 
 export const BrandingGlobal: GlobalConfig = {
   slug: 'branding',
-  access: { read: () => true },
+  access: { read: () => true, update: isAdminOrEditor },
   label: {
     en: 'Branding',
     da: 'Branding',

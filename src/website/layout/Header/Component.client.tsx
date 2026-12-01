@@ -18,17 +18,10 @@ import { AccountLink } from '@/website/components/auth/AccountLink.client'
 
 interface HeaderClientProps {
   data: Header
-  loginPath: string
-  accountPath?: string
   logoProps?: LogoProps
 }
 
-export const HeaderClient: React.FC<HeaderClientProps> = ({
-  data,
-  loginPath,
-  accountPath,
-  logoProps,
-}) => {
+export const HeaderClient: React.FC<HeaderClientProps> = ({ data, logoProps }) => {
   /* Storing the value in a useState to avoid hydration errors */
   const [isScrolled, setIsScrolled] = useState(false)
   const { override: headerTheme } = useLocalTheme('header')
@@ -98,7 +91,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
             <HeaderAction data={data} key={index} />
           ))}
 
-          <AccountLink loginPath={loginPath} accountPath={accountPath} />
+          <AccountLink />
         </div>
       </div>
     </header>

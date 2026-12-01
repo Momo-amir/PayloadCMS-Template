@@ -4,34 +4,18 @@ import React, { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { useAuth } from '@/providers/Auth'
+import { LOGIN_PATH } from './paths'
 
-type LogoutPageProps = {
-  loginPath: string
-}
-
-const SUCCESS_MESSAGE = 'You are now logged out.'
-const WARNING_MESSAGE = 'You were already logged out.'
-
-export const LogoutPage: React.FC<LogoutPageProps> = ({ loginPath }) => {
+export const LogoutPage: React.FC = () => {
   const { logout } = useAuth()
   const router = useRouter()
 
   useEffect(() => {
-    const performLogout = async () => {
-      const query = new URLSearchParams()
-
-      try {
-        await logout()
-        query.set('success', SUCCESS_MESSAGE)
-      } catch {
-        query.set('warning', WARNING_MESSAGE)
-      }
-
-      router.replace(`${loginPath}?${query.toString()}`)
-    }
-
-    void performLogout()
-  }, [loginPath, logout, router])
+    // The logout request fails for a user who is already logged out. The result is the same.
+    void logout()
+      .catch(() => undefined)
+      .then(() => router.replace(`${LOGIN_PATH}?loggedOut=true`))
+  }, [logout, router])
 
   return (
     <div className="text-primary">

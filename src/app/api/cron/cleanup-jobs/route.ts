@@ -10,12 +10,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { isCronRequest } from '@/cms/utilities/is-cron-request'
 
 export async function POST(request: NextRequest) {
   try {
-    // Verify cron secret
-    const authHeader = request.headers.get('authorization')
-    if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    if (!isCronRequest(request.headers)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 

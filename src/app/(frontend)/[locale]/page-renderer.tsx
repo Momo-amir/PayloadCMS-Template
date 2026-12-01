@@ -12,6 +12,7 @@ import configPromise from '@/payload.config'
 import type { Page } from '@/payload-types'
 import { Breadcrumbs } from '@/website/components/Breadcrumbs'
 import { RenderBlocks } from '@/website/blocks/RenderBlocks'
+import { GatedContent } from '@/website/components/auth/GatedContent'
 import { RenderHero } from '@/website/layout/heros/RenderHero'
 
 import PageClient from './[...slug]/page.client'
@@ -43,12 +44,14 @@ export async function renderPage({ locale, page, searchParams, url }: RenderArgs
           <Breadcrumbs page={page} />
         </div>
       )}
-      <RenderBlocks
-        blocks={layout}
-        locale={locale}
-        pageSlug={pageSlug}
-        searchParams={searchParams}
-      />
+      <GatedContent document={page} locale={locale} redirectPath={url}>
+        <RenderBlocks
+          blocks={layout}
+          locale={locale}
+          pageSlug={pageSlug}
+          searchParams={searchParams}
+        />
+      </GatedContent>
     </main>
   )
 }

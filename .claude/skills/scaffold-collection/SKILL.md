@@ -16,8 +16,8 @@ work, delegate to the `payload-collection-builder` subagent, which encodes these
 2. **Create `src/cms/collections/<Name>/index.ts`:**
    - `export const <Name>: CollectionConfig<'<slug>'> = { ... }` — pass the slug generic.
    - `slug: '<slug>'` (lowercase/kebab). Field names camelCase.
-   - `access:` referencing named functions from `@/cms/access/` (e.g. `authenticatedOrPublished`,
-     `authenticated`), not inlined (unless private/trivial — see `ConsentTokens.ts`).
+   - `access:` referencing named functions from `@/cms/access/` (e.g. `editorOrPublished`,
+     `isAdminOrEditor`), not inlined (unless private/trivial — see `ConsentTokens.ts`).
    - `labels: { singular: { en: '…', da: '…' }, plural: { en: '…', da: '…' } }`.
    - Localize content fields with `localized: true`.
    - Add `hooks` in a co-located `hooks/` subdir; type them (`CollectionAfterChangeHook<Name>`).

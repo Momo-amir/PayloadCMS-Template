@@ -22,6 +22,8 @@ import { CustomizationGlobal } from './cms/globals/Customization/config'
 import { LoginConfig } from './cms/globals/LoginConfig/config'
 import { defaultLexical } from '@/cms/fields/defaultLexical'
 import { getServerSideURL } from './cms/utilities/getURL'
+import { isCronRequest } from './cms/utilities/is-cron-request'
+import { checkRole } from './cms/access/checkRole'
 import { People } from './cms/collections/People'
 
 // Server-side analytics
@@ -78,7 +80,7 @@ const payloadCorsOrigins = Array.from(
 const payloadCsrfOrigins = Array.from(
   new Set([serverSideURL, ...parseCSV(process.env.PAYLOAD_INTERNAL_SERVER_URL)].filter(Boolean)),
 )
-const graphQLMaxComplexity = parsePositiveInt(process.env.PAYLOAD_INTERNAL_SERVER_URL, 500)
+const graphQLMaxComplexity = parsePositiveInt(process.env.GRAPHQL_MAX_COMPLEXITY, 500)
 
 export default buildConfig({
   blocks: exports.blocks,
@@ -177,14 +179,8 @@ export default buildConfig({
   },
   jobs: {
     access: {
-      run: ({ req }: { req: PayloadRequest }): boolean => {
-        // Allow logged in users to execute this endpoint manually
-        if (req.user) return true
-
-        // Authorization header runs automatically (e.g., cron jobs)
-        const authHeader = req.headers.get('authorization')
-        return authHeader === `Bearer ${process.env.CRON_SECRET}`
-      },
+      run: ({ req }: { req: PayloadRequest }): boolean =>
+        checkRole(['admin'], req.user) || isCronRequest(req.headers),
     },
     tasks: [
       aggregateEventTask,

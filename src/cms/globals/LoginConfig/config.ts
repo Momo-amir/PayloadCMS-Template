@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { isAdminOrEditor } from '@/cms/access/isAdmin'
 import { revalidateLoginConfig } from './hooks/revalidateLoginConfig'
 import { linkGroup } from '@/cms/fields/linkGroup'
 
@@ -21,7 +22,7 @@ const localizedText = (
 // create-account and forgot-password flows from the admin. Read via getCachedGlobal('login-config').
 export const LoginConfig: GlobalConfig = {
   slug: 'login-config',
-  access: { read: () => true },
+  access: { read: () => true, update: isAdminOrEditor },
   label: { en: 'Login & Account', da: 'Login & Konto' },
 
   fields: [
@@ -141,8 +142,8 @@ export const LoginConfig: GlobalConfig = {
         {
           label: { en: 'Account', da: 'Konto' },
           description: {
-            en: 'Texts for the Account Details block (overview + profile editing).',
-            da: 'Tekster til Account Details-blokken (overblik + profilredigering).',
+            en: 'Texts for the account page (overview + profile editing).',
+            da: 'Tekster til kontosiden (overblik + profilredigering).',
           },
           fields: [
             localizedText('accountTitle', 'Your account', 'Title', 'Titel', '100%'),
@@ -217,12 +218,21 @@ export const LoginConfig: GlobalConfig = {
               'Adgangskode succes-besked',
               '100%',
             ),
+          ],
+        },
+        {
+          label: { en: 'Gated content', da: 'Lukket indhold' },
+          description: {
+            en: 'Shown in place of the body when a page or post requires login.',
+            da: 'Vises i stedet for indholdet, når en side eller et indlæg kræver login.',
+          },
+          fields: [
             {
               type: 'row',
               fields: [
                 localizedText(
                   'loggedOutMessage',
-                  'You need to sign in to view your account.',
+                  'You need to sign in to view this content.',
                   'Logged-out message',
                   'Ikke-logget-ind besked',
                 ),

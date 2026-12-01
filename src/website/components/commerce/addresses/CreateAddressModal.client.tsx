@@ -5,9 +5,9 @@ import type { DefaultDocumentIDType } from 'payload'
 import React, { useState } from 'react'
 import { useTranslations } from 'next-intl'
 
-import { cn } from '@/cms/utilities/ui'
 import { AddressForm } from '@site/components/commerce/forms/AddressForm/index.client'
 import { Button } from '@site/components/elements/button'
+import { Modal } from '@site/components/elements/modal'
 
 type Props = {
   addressID?: DefaultDocumentIDType
@@ -47,33 +47,19 @@ export const CreateAddressModal: React.FC<Props> = ({
         {buttonText ?? t('shop:add-address')}
       </Button>
 
-      <div
-        aria-hidden={!open}
-        className={cn(
-          'fixed inset-0 z-50 flex items-center justify-center bg-primary/40 p-4 transition-opacity duration-300',
-          open ? 'opacity-100' : 'pointer-events-none opacity-0',
-        )}
-        onClick={closeModal}
+      <Modal
+        description={t('shop:address-account-note')}
+        onClose={closeModal}
+        open={open}
+        title={modalTitle ?? t('shop:add-address')}
       >
-        <div
-          className="max-h-[85vh] w-full max-w-lg overflow-auto rounded-lg border border-border bg-base p-6"
-          onClick={(event) => event.stopPropagation()}
-        >
-          <div className="mb-6">
-            <h2 className="text-lg font-medium text-primary">
-              {modalTitle ?? t('shop:add-address')}
-            </h2>
-            <p className="text-sm text-primary/60">{t('shop:address-account-note')}</p>
-          </div>
-
-          <AddressForm
-            addressID={addressID}
-            callback={handleCallback}
-            initialData={initialData}
-            skipSubmission={skipSubmission}
-          />
-        </div>
-      </div>
+        <AddressForm
+          addressID={addressID}
+          callback={handleCallback}
+          initialData={initialData}
+          skipSubmission={skipSubmission}
+        />
+      </Modal>
     </>
   )
 }

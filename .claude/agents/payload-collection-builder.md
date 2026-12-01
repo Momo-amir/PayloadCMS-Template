@@ -12,7 +12,7 @@ Read these reference files and mirror them:
 - Collection: `src/cms/collections/Posts/index.ts` — the canonical full example.
 - Simpler/private collection: `src/cms/collections/ConsentTokens.ts` note this is a shim; and
   `src/cms/collections/Users/index.ts`.
-- Access functions: `src/cms/access/authenticatedOrPublished.ts`, `authenticated.ts`, `isAdminOrSelf.ts`.
+- Access functions: `src/cms/access/editorOrPublished.ts`, `isAdmin.ts` (`isAdminOrEditor`), `isAdminOrSelf.ts`.
 - Field factory: `src/cms/fields/link.ts` (default options object + `deepMerge` overrides).
 - Register the collection in `src/payload.config.ts` (import + add to the `collections` array).
 

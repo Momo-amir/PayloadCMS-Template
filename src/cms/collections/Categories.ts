@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { anyone } from '../access/anyone'
-import { authenticated } from '../access/authenticated'
+import { isAdminOrEditor } from '../access/isAdmin'
 import { slugField } from 'payload'
 import { createBreadcrumbsField, createParentField } from '@payloadcms/plugin-nested-docs'
 
@@ -12,10 +12,10 @@ export const Categories: CollectionConfig = {
     plural: { en: 'Categories', da: 'Kategorier' },
   },
   access: {
-    create: authenticated,
-    delete: authenticated,
+    create: isAdminOrEditor,
+    delete: isAdminOrEditor,
     read: anyone,
-    update: authenticated,
+    update: isAdminOrEditor,
   },
   admin: {
     useAsTitle: 'title',

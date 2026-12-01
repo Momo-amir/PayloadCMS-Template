@@ -162,7 +162,7 @@ Contains CMS-specific logic and Payload plugins:
   - `cleanup-task.ts` & `cleanup-workflow.ts` - Automated job cleanup workflows
 
 - **access/**  
-  Centralized access control rules (like `src/cms/access/authenticated.ts`). Defines who and where can access different parts of the Application both public and CMS. [DOCS](https://payloadcms.com/docs/authentication/overview). - Payload comes with a lot of built-in authentication and access control logic, so you can easily set up a secure application powered by the local API. - consider using a third-party auth service if you need more advanced stuff like social login, SSO etc Plugins like PayloadAuth uses next-auth out of the box for example.
+  Centralized access control rules (like `src/cms/access/isAdmin.ts`). Defines who and where can access different parts of the Application both public and CMS. [DOCS](https://payloadcms.com/docs/authentication/overview). - Payload comes with a lot of built-in authentication and access control logic, so you can easily set up a secure application powered by the local API. - consider using a third-party auth service if you need more advanced stuff like social login, SSO etc Plugins like PayloadAuth uses next-auth out of the box for example.
 - **hooks/**
   React hooks for common functionality:
   - `useAnalytics.ts` - Hooks for tracking page views, button clicks, and component impressions

@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated } from '../../access/authenticated'
-import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
+import { isAdminOrEditor } from '../../access/isAdmin'
+import { editorOrPublished } from '../../access/editorOrPublished'
 import { hero } from '@/website/layout/heros/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -9,6 +9,8 @@ import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
 
 import blockExports from '@site/blocks/exports'
+import { contentAccessField, readGatedContent } from '../../visibility/contentAccessField'
+import { hideUnmatchedVariants } from '../../visibility/hideUnmatchedVariants'
 
 import {
   MetaDescriptionField,
@@ -33,10 +35,11 @@ export const Pages: CollectionConfig<'pages'> = {
     plural: { en: 'Pages', da: 'Sider' },
   },
   access: {
-    create: authenticated,
-    delete: authenticated,
-    read: authenticatedOrPublished,
-    update: authenticated,
+    create: isAdminOrEditor,
+    delete: isAdminOrEditor,
+    read: editorOrPublished,
+    readVersions: isAdminOrEditor,
+    update: isAdminOrEditor,
   },
   // This config controls what's populated by default when a page is referenced
   // https://payloadcms.com/docs/queries/select#defaultpopulate-collection-config-property
@@ -96,6 +99,7 @@ export const Pages: CollectionConfig<'pages'> = {
               localized: true,
               blocks: layoutBlocks,
               required: true,
+              access: { read: readGatedContent },
               admin: {
                 initCollapsed: true,
               },
@@ -167,6 +171,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 condition: (data) => Boolean(data?.parent),
               },
             }),
+            contentAccessField,
           ],
           label: 'Page Settings',
         },
@@ -175,6 +180,7 @@ export const Pages: CollectionConfig<'pages'> = {
   ],
   hooks: {
     afterChange: [revalidatePage],
+    afterRead: [hideUnmatchedVariants],
     beforeChange: [populatePublishedAt],
     afterDelete: [revalidateDelete],
   },

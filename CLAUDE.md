@@ -101,7 +101,7 @@ For work inside `core/`, prefer the **`core-maintainer`** subagent.
 - **Naming:**
   - Payload collections/globals/blocks/components → **PascalCase dir** + `index.ts` or `config.ts` inside.
   - `core/` & `utilities/` files → **kebab-case** (`cleanup-consent-tokens-task.ts`).
-  - `access/` & server `hooks/` files → **camelCase** matching the export (`authenticatedOrPublished.ts`).
+  - `access/` & server `hooks/` files → **camelCase** matching the export (`editorOrPublished.ts`).
   - Client components → **`.client.tsx` suffix** + `'use client'`. Server components are the default (plain `Component.tsx`).
   - Constants `SCREAMING_SNAKE_CASE`. Job/task slugs `camelCase`. Collection slugs `kebab`/lowercase. Analytics data keys `snake_case`.
   - **Readable names, always.** Variables, params, and callbacks get descriptive names — `event`
@@ -155,12 +155,24 @@ For work inside `core/`, prefer the **`core-maintainer`** subagent.
 - **Hooks** are typed with Payload's specific hook types; revalidation hooks are **locale-aware**
   (revalidate both `/path` and `/en/path`, tag `x:slug:da` / `x:slug:en`) and guard on
   `context.disableRevalidate`.
+- **Customer login uses fixed routes, not CMS pages.** `/login`, `/create-account`, `/forgot-password`,
+  `/reset-password`, `/logout` and `/account` live in `src/app/(frontend)/[locale]/(account)`. The shop
+  adds `/orders` and `/account/addresses`. Paths are constants in `src/website/components/auth/paths.ts`;
+  never hardcode them. A protected page checks the session on the server (`getSessionUser`) and redirects
+  with `withRedirect(LOGIN_PATH, path)`. Pass a `?redirect=` value through `toSafeRedirectPath`.
+- **Content access goes through the audience lists** in `src/cms/visibility/audiences.ts`. `audiences`
+  drives the Audience Variants block; `documentAudiences` drives the `contentAccess` field on Pages and
+  Posts. Add an audience there, not in a component. The server decides: a renderer for a gated collection
+  wraps the body in `GatedContent`, and `readGatedContent` / `hideUnmatchedVariants` cover REST and GraphQL.
+- **Editorial collections and globals are admin/editor only.** Use `isAdminOrEditor` for writes and
+  `editorOrPublished` for draft reads. Any logged-in user can be a self-registered customer, so a bare
+  "is logged in" check never guards content.
 - **Comments: prefer none; no multi-line blocks.** Default to no comment when the code is
   self-explanatory. A single descriptive one-liner is fine for a non-obvious *why*; avoid multi-line
   `//` / `/* */` blocks and never narrate *what* the code does.
 
 **Reference files:** collection `src/cms/collections/Posts/index.ts` · access
-`src/cms/access/authenticatedOrPublished.ts` · field factory `src/cms/fields/link.ts` · block
+`src/cms/access/editorOrPublished.ts` · field factory `src/cms/fields/link.ts` · block
 `src/website/blocks/Accordion/{config.ts,Component.tsx}` · block contract
 `src/website/types/ComponentBlock.ts` · job
 `src/core/analytics/payload/jobs/cleanup-consent-tokens-task.ts` · validation

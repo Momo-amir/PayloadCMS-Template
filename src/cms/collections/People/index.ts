@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { anyone } from '../../access/anyone'
-import { authenticated } from '../../access/authenticated'
+import { isAdminOrEditor } from '../../access/isAdmin'
 
 export const People: CollectionConfig = {
   slug: 'people',
@@ -10,10 +10,10 @@ export const People: CollectionConfig = {
     plural: { en: 'People', da: 'Personer' },
   },
   access: {
-    create: authenticated,
-    delete: authenticated,
+    create: isAdminOrEditor,
+    delete: isAdminOrEditor,
     read: anyone,
-    update: authenticated,
+    update: isAdminOrEditor,
   },
   admin: {
     useAsTitle: 'firstName',

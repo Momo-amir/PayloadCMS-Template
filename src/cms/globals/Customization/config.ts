@@ -1,9 +1,10 @@
 import type { GlobalConfig } from 'payload'
+import { isAdminOrEditor } from '@/cms/access/isAdmin'
 import { revalidateCustomization } from './hooks/revalidateCustomization'
 
 export const CustomizationGlobal: GlobalConfig = {
   slug: 'customization',
-  access: { read: () => true },
+  access: { read: () => true, update: isAdminOrEditor },
   label: {
     en: 'Customization',
     da: 'Tilpasning',
@@ -57,49 +58,6 @@ export const CustomizationGlobal: GlobalConfig = {
                 description: {
                   en: 'e.g. your "Content Hub" page. Posts will be at {page-path}/{post-slug}.',
                   da: 'f.eks. din "Content Hub"-side. Indlæg vil ligge på {side-sti}/{indlæg-slug}.',
-                },
-              },
-            },
-          ],
-        },
-      ],
-    },
-    {
-      type: 'row',
-      fields: [
-        {
-          type: 'group',
-          label: { en: 'Choose Login page', da: 'Vælg Login-side' },
-          admin: { width: '50%' },
-          fields: [
-            {
-              name: 'loginPage',
-              type: 'relationship',
-              relationTo: 'pages',
-              label: { en: 'Login page', da: 'Login-side' },
-              admin: {
-                description: {
-                  en: 'The page containing the User Login block. Used for login/account redirects.',
-                  da: 'Siden med User Login-blokken. Bruges til login/konto-omdirigeringer.',
-                },
-              },
-            },
-          ],
-        },
-        {
-          type: 'group',
-          label: { en: 'Choose Account page', da: 'Vælg Konto-side' },
-          admin: { width: '50%' },
-          fields: [
-            {
-              name: 'accountPage',
-              type: 'relationship',
-              relationTo: 'pages',
-              label: { en: 'Account page', da: 'Konto-side' },
-              admin: {
-                description: {
-                  en: 'The page containing the Account Details block. Used for account links.',
-                  da: 'Siden med Account Details-blokken. Bruges til konto-links.',
                 },
               },
             },

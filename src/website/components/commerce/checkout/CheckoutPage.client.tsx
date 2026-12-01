@@ -17,8 +17,14 @@ import { useTrackEvent } from '@/cms/hooks/useAnalytics'
 import { AddressItem } from '@site/components/commerce/addresses/AddressItem.client'
 import { CreateAddressModal } from '@site/components/commerce/addresses/CreateAddressModal.client'
 import { CheckoutAddresses } from '@site/components/commerce/checkout/CheckoutAddresses.client'
-import { InvoiceFields, type InvoiceDetails } from '@site/components/commerce/checkout/InvoiceFields.client'
-import { orderConfirmationPath, rememberCheckoutEmail } from '@site/components/commerce/checkout/orderConfirmation'
+import {
+  InvoiceFields,
+  type InvoiceDetails,
+} from '@site/components/commerce/checkout/InvoiceFields.client'
+import {
+  orderConfirmationPath,
+  rememberCheckoutEmail,
+} from '@site/components/commerce/checkout/orderConfirmation'
 import { FormItem } from '@site/components/commerce/forms/FormItem'
 import { LoadingSpinner } from '@site/components/commerce/LoadingSpinner'
 import { Message } from '@site/components/commerce/Message'
@@ -27,18 +33,12 @@ import { Button } from '@site/components/elements/button'
 import { Checkbox } from '@site/components/elements/checkbox'
 import { Input } from '@site/components/elements/input'
 import { Label } from '@site/components/elements/label'
+import { CREATE_ACCOUNT_PATH, LOGIN_PATH, withRedirect } from '@site/components/auth/paths'
 import { Media } from '@site/components/Media'
 
-export const CheckoutPage: React.FC<{ loginPath: string; shopPath: string }> = ({
-  loginPath,
-  shopPath,
-}) => {
+export const CheckoutPage: React.FC<{ shopPath: string }> = ({ shopPath }) => {
   const { logout, user } = useAuth()
   const pathname = usePathname()
-  const loginHref = (view?: 'create') => {
-    const query = new URLSearchParams({ ...(view ? { view } : {}), redirect: pathname })
-    return `${loginPath}?${query.toString()}`
-  }
   const router = useRouter()
   const locale = useLocale()
   const t = useTranslations()
@@ -68,10 +68,10 @@ export const CheckoutPage: React.FC<{ loginPath: string; shopPath: string }> = (
 
   const canPlaceOrder = Boolean(
     (email || user) &&
-      billingAddress &&
-      (billingAddressSameAsShipping || shippingAddress) &&
-      paymentMethod &&
-      (paymentMethod !== 'invoice' || (invoice.companyName && invoice.cvr)),
+    billingAddress &&
+    (billingAddressSameAsShipping || shippingAddress) &&
+    paymentMethod &&
+    (paymentMethod !== 'invoice' || (invoice.companyName && invoice.cvr)),
   )
 
   useEffect(() => {
@@ -194,11 +194,11 @@ export const CheckoutPage: React.FC<{ loginPath: string; shopPath: string }> = (
           <div className="flex w-full items-center rounded-lg bg-accentthree p-4">
             <div className="text-primary">
               <Button asChild className="text-inherit no-underline" variant="outline">
-                <Link href={loginHref()}>{t('shop:log-in')}</Link>
+                <Link href={withRedirect(LOGIN_PATH, pathname)}>{t('shop:log-in')}</Link>
               </Button>
               <p className="mt-0">
                 <span className="mx-2">{t('shop:or')}</span>
-                <Link className="underline" href={loginHref('create')}>
+                <Link className="underline" href={withRedirect(CREATE_ACCOUNT_PATH, pathname)}>
                   {t('shop:create-an-account-inline')}
                 </Link>
               </p>

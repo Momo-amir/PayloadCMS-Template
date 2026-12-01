@@ -9,14 +9,15 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
-import { authenticated } from '../../access/authenticated'
-import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
+import { isAdminOrEditor } from '../../access/isAdmin'
+import { editorOrPublished } from '../../access/editorOrPublished'
 import { BannerBlock } from '../../../website/blocks/Banner/config'
 import { CodeBlock } from '../../../website/blocks/Code/config'
 import { MediaBlock } from '../../../website/blocks/Media/config'
 import { ColumnsBlock } from '../../../website/blocks/Columns/config'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { populateAuthors } from './hooks/populateAuthors'
+import { contentAccessField, readGatedContent } from '../../visibility/contentAccessField'
 import { revalidateDelete, revalidatePost } from './hooks/revalidatePost'
 
 import {
@@ -36,10 +37,11 @@ export const Posts: CollectionConfig<'posts'> = {
   },
 
   access: {
-    create: authenticated,
-    delete: authenticated,
-    read: authenticatedOrPublished,
-    update: authenticated,
+    create: isAdminOrEditor,
+    delete: isAdminOrEditor,
+    read: editorOrPublished,
+    readVersions: isAdminOrEditor,
+    update: isAdminOrEditor,
   },
   // This config controls what's populated by default when a post is referenced
   // https://payloadcms.com/docs/queries/select#defaultpopulate-collection-config-property
@@ -95,6 +97,7 @@ export const Posts: CollectionConfig<'posts'> = {
               name: 'content',
               localized: true,
               type: 'richText',
+              access: { read: readGatedContent },
               editor: lexicalEditor({
                 features: ({ rootFeatures }) => {
                   return [
@@ -196,6 +199,7 @@ export const Posts: CollectionConfig<'posts'> = {
                 ],
               },
             },
+            contentAccessField,
           ],
           label: 'Post Settings',
         },

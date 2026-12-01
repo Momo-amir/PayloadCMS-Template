@@ -10,7 +10,7 @@ import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
 import { formatDateTime } from '@/cms/utilities/formatDateTime'
-import { getAccountPagePath, getCustomization } from '@/cms/utilities/customization'
+import { ordersAccountLink } from '@site/components/commerce/accountLinks'
 import { AddressItem } from '@site/components/commerce/addresses/AddressItem.client'
 import { OrderStatus } from '@site/components/commerce/OrderStatus'
 import { Price } from '@site/components/commerce/Price.client'
@@ -30,8 +30,7 @@ export default async function Order({ params, searchParams }: PageProps) {
   const { user } = await payload.auth({ headers })
   const t = await getTranslations()
 
-  const { id, locale } = await params
-  const accountPath = getAccountPagePath(await getCustomization(locale)())
+  const { id } = await params
   const { accessToken = '', email = '' } = await searchParams
 
   let order: Order | null = null
@@ -122,7 +121,7 @@ export default async function Order({ params, searchParams }: PageProps) {
         {user && (
           <Breadcrumbs
             items={[
-              { label: t('shop:all-orders'), url: accountPath },
+              { label: t('shop:all-orders'), url: ordersAccountLink.href },
               { label: t('shop:order-number', { id: order.id }) },
             ]}
           />

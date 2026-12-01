@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { isAdminOrEditor } from '@/cms/access/isAdmin'
 import { link } from '@/cms/fields/link'
 import { revalidateFooter } from './hooks/revalidateFooter'
 
@@ -6,6 +7,7 @@ export const Footer: GlobalConfig = {
   slug: 'footer',
   access: {
     read: () => true,
+    update: isAdminOrEditor,
   },
 
   admin: {},

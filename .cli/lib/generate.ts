@@ -207,7 +207,7 @@ function planPrune(
     }
   }
 
-  // A block that requires another block (e.g. accountDetailsBlock ↔ userLoginBlock's AuthProvider)
+  // A block that requires another block (it imports the other block's shared provider or components)
   // is force-pruned when that required block is not selected — mirrors the plugin→relatedBlocks
   // cascade above, but keyed block→block. Loop to a fixed point in case requirements chain.
   let requiresBlocksChanged = true
@@ -656,7 +656,10 @@ export function generate(opts: GenerateOptions): GeneratePlan {
       sf.saveSync()
     }
     for (const registration of plan.prunedPlugins.flatMap((p) => p.registrations)) {
-      const slotFile = outProject.addSourceFileAtPath(Path.resolve(opts.outDir, registration.file))
+      const slotPath = Path.resolve(opts.outDir, registration.file)
+      // A slot file that a pruned block owns is already deleted.
+      if (!fs.existsSync(slotPath)) continue
+      const slotFile = outProject.addSourceFileAtPath(slotPath)
       if (!removeArrayMember(slotFile, registration.symbol)) {
         throw new Error(`Could not remove "${registration.symbol}" from ${registration.file}.`)
       }
